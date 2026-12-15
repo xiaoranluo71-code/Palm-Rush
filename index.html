@@ -18,6 +18,18 @@ body,html,main{width:100%;height:100%;margin:0;background:#100f23;overflow:hidde
 body{color:#fff9ee;font:600 16px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
 main{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
+#display{position:absolute;inset:0;pointer-events:none;--size:48px}
+#display button{cursor:pointer;touch-action:manipulation;pointer-events:auto;border:0;padding:0;color:white;-webkit-appearance:none;appearance:none}
+#display button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#full,#quality{position:absolute;top:var(--top);height:var(--size);border-radius:100px;background:rgba(9,26,39,.83);box-shadow:0 0 0 1.25px #ffffff38}
+#full{display:grid;place-items:center;right:var(--side);width:var(--size)}
+#full svg{width:53%;height:auto;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#full[aria-pressed=true],#full:active{color:#78ffdf;background:#09625cf2;box-shadow:0 0 0 1.25px #78ffdf}
+#full[aria-pressed=true] .expand,#full[aria-pressed=false] .shrink{display:none}
+#quality{display:flex;align-items:stretch;left:var(--left);padding:4px}
+#quality button{font:700 clamp(13px,calc(var(--size)*.32),20px) -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;border-radius:100px;width:calc(var(--size)*1.45);background:transparent}
+#quality button[aria-pressed=true]{background:#78ffdf;color:#091a27}
+#hint{position:absolute;left:50%;top:calc(var(--top) + var(--size) + 14px);transform:translateX(-50%);width:max-content;max-width:78%;text-align:center;line-height:1.5;background:#091a27f2;border-radius:12px;padding:10px 18px}
 section{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;isolation:isolate;
   background:radial-gradient(ellipse 65% 32% at 50% 68%,#ff966c96,transparent),linear-gradient(#0c1431 0%,#2a1b46 32%,#963361 56%,#fa7171 67%,#301b47 67.3%,#110d25 87%);overflow:hidden}
 section:before{content:"";position:absolute;inset:67% -30% -30%;z-index:-1;transform-origin:top;transform:perspective(24vh) rotateX(60deg);
@@ -37,8 +49,21 @@ section:before{content:"";position:absolute;inset:67% -30% -30%;z-index:-1;trans
 </style>
 </head>
 <body>
-<main>
+<main id="game">
   <canvas id="drive" tabindex="0" width="1024" height="768" aria-label="Palm Rush 霓虹海岸"></canvas>
+  <div id="display" hidden>
+    <button type="button" id="full" aria-pressed="false" title="进入全屏" aria-label="进入全屏">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="expand" d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/>
+        <path class="shrink" d="M9 3V9H3 M21 9H15V3 M15 21V15H21 M3 15H9V21"/>
+      </svg>
+    </button>
+    <div id="quality" role="group" aria-label="画质">
+      <button type="button" id="hd" title="高清画质">高清</button>
+      <button type="button" id="smooth" title="流畅画质">流畅</button>
+    </div>
+    <div id="hint" role="status" hidden></div>
+  </div>
   <section id="intro">
     <img id="mark" src="logo.png" alt="Palm Rush · 霓虹海岸">
     <div id="load" role="status">
@@ -63,10 +88,97 @@ const WebAssembly=window.WebAssembly && Object.create(window.WebAssembly,{
 const el=id=>document.getElementById(id), canvas=el('drive');
 let instance, started=false, ready=false, failed=false;
 const portrait=matchMedia('(orientation:portrait)');
-const build='build-ee02e7759c0a/Coast';
+const build='build-bdc1b565355f/Coast';
+const game=el('game'), display=el('display'), full=el('full');
+const standalone=matchMedia('(display-mode: standalone)');
+let layout=2, high=true, hintTimer;
+try { high=localStorage.getItem('PalmRush.web.quality')!=='smooth' } catch {}
+function showTools(){
+  display.hidden=!ready || failed || !layout || portrait.matches;
+  el('quality').hidden=layout!==2;
+}
+function hint(message){
+  clearTimeout(hintTimer);
+  el('hint').textContent=message;
+  el('hint').hidden=false;
+  hintTimer=setTimeout(()=>el('hint').hidden=true,5000);
+}
+function isFull(){return !!(document.fullscreenElement || document.webkitFullscreenElement)}
+function updateFull(){
+  const on=isFull();
+  full.setAttribute('aria-pressed',String(on));
+  full.title=on?'退出全屏':'进入全屏';
+  full.setAttribute('aria-label',full.title);
+  el('hint').hidden=true;
+  requestAnimationFrame(fit);
+}
+function fullError(){
+  hint(isFull()?'请使用系统的退出全屏按钮。':'全屏未开启。请用 Safari 打开，点「分享」→「添加到主屏幕」，再从主屏幕启动。');
+}
+// This must run directly in the tap, before any asynchronous work.
+function toggleFullscreen(){
+  const exit=isFull();
+  const target=exit?document:game;
+  const method=exit?(document.exitFullscreen || document.webkitExitFullscreen)
+                   :(game.requestFullscreen || game.webkitRequestFullscreen);
+  if(!method && !exit && (navigator.standalone || standalone.matches)){
+    hint('已从主屏幕启动，可用系统手势返回。');return;
+  }
+  if(!method){fullError();return}
+  try{
+    const result=method.call(target);
+    if(result && result.catch)result.catch(fullError);
+  }catch{fullError()}
+}
+full.addEventListener('click',toggleFullscreen);
+for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,updateFull);
+for(const name of ['fullscreenerror','webkitfullscreenerror'])document.addEventListener(name,fullError);
+addEventListener('keydown',event=>{
+  if(ready && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey && event.code==='KeyF'){
+    event.preventDefault();toggleFullscreen();
+  }
+},true);
+function resolution(w,h){
+  // Limit fill rate on large Retina displays, including after Split View resizing.
+  if(!high)return Math.min(1,1440/Math.max(w,h));
+  return Math.min(Math.max(1.25,devicePixelRatio||1),1.6,1920/Math.max(w,h),Math.sqrt(2400000/(w*h)));
+}
+function fit(){
+  // The toolbar can be hidden during a flyover or rotation. Its containing
+  // block still gives the correct safe-area insets when it reappears.
+  const r=canvas.getBoundingClientRect(), host=game.getBoundingClientRect();
+  if(!r.width||!r.height)return;
+  if(instance)instance.Module.devicePixelRatio=resolution(r.width,r.height);
+  // Align with CoastHud.Tools in the safe area, independent of render resolution.
+  const s=Math.min(r.width/1240,r.height/860);
+  const p=Math.min(58*s,Math.max(34*s,.032*r.width));
+  const d=Math.max(36,60*s), inset=p+30*s-d/2;
+  display.style.setProperty('--size',d+'px');
+  display.style.setProperty('--top',(r.top-host.top+inset)+'px');
+  display.style.setProperty('--left',(r.left-host.left+inset)+'px');
+  display.style.setProperty('--side',(host.right-r.right+inset)+'px');
+}
+function setQuality(hd){
+  high=hd;
+  const mode=hd?'hd':'smooth';
+  document.documentElement.dataset.quality=mode;
+  el('hd').setAttribute('aria-pressed',String(hd));
+  el('smooth').setAttribute('aria-pressed',String(!hd));
+  if(ready && instance){
+    try{localStorage.setItem('PalmRush.web.quality',mode)}catch{}
+    instance.SendMessage('Palm Rush','SetTabletQuality',hd?1:0);
+    fit();
+  }
+}
+el('hd').onclick=()=>setQuality(true);
+el('smooth').onclick=()=>setQuality(false);
+setQuality(high);
+new ResizeObserver(fit).observe(canvas);
+addEventListener('palm-overlay',e=>{layout=e.detail;showTools()});
 function error(message) {
   if(failed)return;
   failed=true;
+  showTools();
   el('intro').hidden=el('retry').hidden=false;
   el('status').textContent=message;
   el('tip').textContent='请用 Safari 打开，关闭其他占用内存的标签页后重试。';
@@ -79,7 +191,8 @@ function suspend() {
 function launch() {
   if(started || portrait.matches)return;
   started=true;
-  if(!window.WebAssembly || !canvas.getContext('webgl2',{alpha:false,antialias:false})){
+  if(!window.WebAssembly || !(canvas.getContext('webgl2',{alpha:false,antialias:true}) ||
+       canvas.getContext('webgl2',{alpha:false,antialias:false}))){
     error('需要支持 WebGL 2 的浏览器');return;
   }
   const script=document.createElement('script');
@@ -90,8 +203,9 @@ function launch() {
       instance=await createUnityInstance(canvas,{
         dataUrl:build+'.data.unityweb',frameworkUrl:build+'.framework.js.unityweb',
         codeUrl:build+'.wasm.unityweb',streamingAssetsUrl:'StreamingAssets',
-        companyName:'Palm Bay',productName:'Palm Rush',productVersion:'1.9.0',
-        devicePixelRatio:Math.min(1,1440/Math.max(innerWidth, innerHeight)),
+        companyName:'Palm Bay',productName:'Palm Rush',productVersion:'1.9.1',
+        fullscreenElementID:'game',
+        devicePixelRatio:resolution(canvas.clientWidth,canvas.clientHeight),
         autoSyncPersistentDataPath:true,
         showBanner:(msg,kind)=>{if(kind==='error'){console.error(msg);error('游戏载入失败')}else console.warn(msg)},
         errorHandler:msg=>{console.error(msg);error('游戏运行中断');return true}
@@ -100,7 +214,7 @@ function launch() {
         el('fill').style.width=el('percent').textContent=pct+'%';
         if(progress>.88)el('status').textContent='正在准备海岸公路';
       });
-      suspend();
+      fit();suspend();
     } catch(e){console.error(e);error('游戏载入失败')}
   };
   document.body.appendChild(script);
@@ -109,14 +223,14 @@ addEventListener('palm-ready',()=>{
   if(failed)return;
   ready=true;
   el('fill').style.width=el('percent').textContent='100%';
-  requestAnimationFrame(()=>{el('intro').hidden=true;canvas.focus({preventScroll:true});suspend()});
+  requestAnimationFrame(()=>{el('intro').hidden=true;showTools();fit();canvas.focus({preventScroll:true});suspend()});
 });
 el('retry').onclick=()=>location.reload();
 canvas.addEventListener('webglcontextlost',()=>error('图形内存不足'));
 document.addEventListener('visibilitychange',suspend);
 for(const event of ['contextmenu','gesturestart','gesturechange','gestureend','touchmove'])
   document.addEventListener(event,e=>e.preventDefault(),{passive:false});
-addEventListener('resize',()=>{suspend();launch()});
+addEventListener('resize',()=>{showTools();fit();suspend();launch()});
 launch();
 </script>
 </body>
