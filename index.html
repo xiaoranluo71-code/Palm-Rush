@@ -88,7 +88,7 @@ const WebAssembly=window.WebAssembly && Object.create(window.WebAssembly,{
 const el=id=>document.getElementById(id), canvas=el('drive');
 let instance, started=false, ready=false, failed=false;
 const portrait=matchMedia('(orientation:portrait)');
-const build='build-bdc1b565355f/Coast';
+const build='build-9e25d00ba7ad/Coast';
 const game=el('game'), display=el('display'), full=el('full');
 const standalone=matchMedia('(display-mode: standalone)');
 let layout=2, high=true, hintTimer;
@@ -138,10 +138,24 @@ addEventListener('keydown',event=>{
     event.preventDefault();toggleFullscreen();
   }
 },true);
+// One sample spans two seconds of active driving. Recover more slowly than
+// we downshift so that borderline devices don't change resolution repeatedly.
+let renderScale=1, fastSamples=0;
+addEventListener('palm-fps',event=>{
+  if(!ready || failed || document.hidden || portrait.matches)return;
+  const fps=event.detail, previous=renderScale;
+  fastSamples=fps>56 ? fastSamples+1 : 0;
+  if(fps<45)renderScale=Math.max(high ? 0.70 : 0.80,renderScale-.10);
+  else if(fastSamples>=3){
+    renderScale=Math.min(1,renderScale+.05);
+    fastSamples=0;
+  }
+  if(previous!==renderScale)fit();
+});
 function resolution(w,h){
   // Limit fill rate on large Retina displays, including after Split View resizing.
-  if(!high)return Math.min(1,1440/Math.max(w,h));
-  return Math.min(Math.max(1.25,devicePixelRatio||1),1.6,1920/Math.max(w,h),Math.sqrt(2400000/(w*h)));
+  if(!high)return renderScale*Math.min(1,1440/Math.max(w,h));
+  return renderScale*Math.min(Math.max(1.25,devicePixelRatio||1),1.6,1920/Math.max(w,h),Math.sqrt(2400000/(w*h)));
 }
 function fit(){
   // The toolbar can be hidden during a flyover or rotation. Its containing
@@ -159,6 +173,8 @@ function fit(){
   display.style.setProperty('--side',(host.right-r.right+inset)+'px');
 }
 function setQuality(hd){
+  renderScale=1;
+  fastSamples=0;
   high=hd;
   const mode=hd?'hd':'smooth';
   document.documentElement.dataset.quality=mode;
@@ -203,7 +219,7 @@ function launch() {
       instance=await createUnityInstance(canvas,{
         dataUrl:build+'.data.unityweb',frameworkUrl:build+'.framework.js.unityweb',
         codeUrl:build+'.wasm.unityweb',streamingAssetsUrl:'StreamingAssets',
-        companyName:'Palm Bay',productName:'Palm Rush',productVersion:'1.9.1',
+        companyName:'Palm Bay',productName:'Palm Rush',productVersion:'1.9.2',
         fullscreenElementID:'game',
         devicePixelRatio:resolution(canvas.clientWidth,canvas.clientHeight),
         autoSyncPersistentDataPath:true,
