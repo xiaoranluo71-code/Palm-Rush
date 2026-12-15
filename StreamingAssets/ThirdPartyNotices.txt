@@ -1,6 +1,12 @@
-PALM RUSH / iPad Web Edition
+PALM RUSH  /  霓虹海岸
+Third-party notices and credits for the iPad Web edition
 
-Music: WAVE 98.6 — Late Tide (procedural)
+Music
+-----
+WAVE 98.6 plays “Late Tide” (procedural).
+LUSH 105.3 plays “Snooze” by SZA from the recording supplied by the user.
+SOUL 102.7 plays “Man I Need” by Olivia Dean from the recording supplied by the user.
+The licenses for the environmental artwork and fonts below do not cover these recordings.
 
 Environment artwork
 -------------------

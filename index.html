@@ -78,6 +78,7 @@ section:before{content:"";position:absolute;inset:67% -30% -30%;z-index:-1;trans
     请横屏打开游戏
   </section>
 </main>
+<script src="build-aebf9afd8600/radio.js"></script>
 <script>
 'use strict';
 // Unity 6000.7's legacy input callback must stay synchronous. Opt into
@@ -88,7 +89,7 @@ const WebAssembly=window.WebAssembly && Object.create(window.WebAssembly,{
 const el=id=>document.getElementById(id), canvas=el('drive');
 let instance, started=false, ready=false, failed=false;
 const portrait=matchMedia('(orientation:portrait)');
-const build='build-9e25d00ba7ad/Coast';
+const build='build-aebf9afd8600/Coast';
 const game=el('game'), display=el('display'), full=el('full');
 const standalone=matchMedia('(display-mode: standalone)');
 let layout=2, high=true, hintTimer;
@@ -219,7 +220,7 @@ function launch() {
       instance=await createUnityInstance(canvas,{
         dataUrl:build+'.data.unityweb',frameworkUrl:build+'.framework.js.unityweb',
         codeUrl:build+'.wasm.unityweb',streamingAssetsUrl:'StreamingAssets',
-        companyName:'Palm Bay',productName:'Palm Rush',productVersion:'1.9.2',
+        companyName:'Palm Bay',productName:'Palm Rush',productVersion:'1.9.3',
         fullscreenElementID:'game',
         devicePixelRatio:resolution(canvas.clientWidth,canvas.clientHeight),
         autoSyncPersistentDataPath:true,
