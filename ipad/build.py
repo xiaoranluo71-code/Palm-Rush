@@ -11,6 +11,7 @@ version = (game/'ProjectSettings/ProjectVersion.txt').read_text().splitlines()[0
 unity = os.environ.get('UNITY_EDITOR', f'/Applications/Unity/Hub/Editor/{version}/Unity.app/Contents/MacOS/Unity')
 
 def stage():
+    from tiles import partition
     # Preserve the Library cache for incremental WebGL compilation.
     if (project/'Temp/UnityLockfile').exists():
         sys.exit('Close the staging Unity project before rebuilding.')
@@ -20,6 +21,7 @@ def stage():
         if target.exists():
             shutil.rmtree(target)
         shutil.copytree(source,target,ignore=shutil.ignore_patterns('Radio','Radio.meta','LushRadio.png*','SoulRadio.png*','.DS_Store'))
+    partition(assets/'Resources')
     credit = assets/'StreamingAssets/ThirdPartyNotices.txt'
     credit.write_text('PALM RUSH / iPad Web Edition\n\nMusic: WAVE 98.6 — Late Tide (procedural)\n\nEnvironment artwork\n' + credit.read_text().split('Environment artwork\n',1)[1])
     shutil.copy2(here/'TabletBuild.cs', assets/'Editor/TabletBuild.cs')

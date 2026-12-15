@@ -1,8 +1,12 @@
 # Palm Rush · iPad 横屏试玩版
 
-**[用 Safari 开始游戏](https://xiaoranluo71-code.github.io/Palm-Rush/)** · [下载网页部署包](https://github.com/xiaoranluo71-code/Palm-Rush/releases/download/v1.9.1-ipad/PalmRush-iPad-Web-1.9.1.zip)
+**[用 Safari 开始游戏](https://xiaoranluo71-code.github.io/Palm-Rush/)** · [下载网页部署包](https://github.com/xiaoranluo71-code/Palm-Rush/releases/download/v1.9.2-ipad/PalmRush-iPad-Web-1.9.2.zip)
 
-横放 iPad，打开链接，等待海滩和车辆出现。第一次载入约 64 MiB，建议使用无线局域网。游玩时仍建议保持联网。
+横放 iPad，打开链接，等待海滩和车辆出现。第一次载入约 62 MiB，建议使用无线局域网。游玩时仍建议保持联网。
+
+## 1.9.2 驾驶性能
+
+驾驶目标从 30 FPS 提高至 60 FPS。游戏按视野绘制城市街区，并减少远处海滩物件和后视镜的绘制量。在「高清」和「流畅」下，游戏都会根据实际帧率调整渲染分辨率。连续两秒平均低于 45 FPS 时降低一级，连续三个采样窗口高于 56 FPS 时逐步恢复。不会改写你选择的画质模式。
 
 ## 全屏与画质
 
@@ -37,9 +41,9 @@
 
 ## 兼容性
 
-此版本在浏览器中运行，无需安装 IPA。需要支持 WebGL 2 和 WebAssembly 的浏览器。建议使用较新的 iPadOS 和独立的横屏 Safari 标签页。遇到内存不足时，可关闭其他大型网页再刷新。游戏目标为 30 帧每秒，实际表现取决于设备。网页包仅包含合成电台、车辆和环境音效。
+此版本在浏览器中运行，无需安装 IPA。需要支持 WebGL 2 和 WebAssembly 的浏览器。建议使用较新的 iPadOS 和独立的横屏 Safari 标签页。遇到内存不足时，可关闭其他大型网页再刷新。游戏目标为 60 帧每秒，实际表现取决于设备。网页包仅包含合成电台、车辆和环境音效。
 
-1.9.1 版已在 macOS WebKit 中验证加载，并在 Chromium 的 1024 × 768 触屏模拟环境中测试了全屏进出、画质切换与记忆、多指驾驶、地图、第一视角、山脚传送、旋转暂停和限时挑战。尚未在实体 iPad 上验证。
+网页版已在 macOS WebKit 中验证加载，并在 Chromium 的 1024 × 768 触屏模拟环境中测试了全屏进出、画质切换与记忆、多指驾驶、地图、第一视角、山脚传送、旋转暂停和限时挑战。尚未在实体 iPad 上验证。
 
 ## 重新构建
 

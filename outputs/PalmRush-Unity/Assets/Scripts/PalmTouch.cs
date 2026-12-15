@@ -25,7 +25,8 @@ namespace PalmRush
 
         public void BeginLayout(string screen,float factor)
         {
-            if(screen!=state || scale!=factor || height!=Screen.height)Reset();
+            // Keep held pedals and steering through render-resolution changes.
+            if(screen!=state)Reset();
             state=screen;
             scale=factor;
             height=Screen.height;

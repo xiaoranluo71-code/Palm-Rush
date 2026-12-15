@@ -40,6 +40,8 @@ namespace PalmRush
 #else
         static readonly bool tablet=false;
 #endif
+        // These layers only affect rendered pieces, never the physics objects.
+        public const int BeachLayer=10, DetailLayer=11;
         readonly Transform root;
         public readonly WorldData data;
         public readonly RenderTexture mirrors;
@@ -127,6 +129,11 @@ namespace PalmRush
                     var holder=Child(parentNode,string.IsNullOrEmpty(b.role)?b.part+" surface":b.role);
                     if(b.model.EndsWith("Inside",StringComparison.Ordinal))holder.gameObject.layer=8;
                     if(b.model=="Gate"||b.model=="Gem")holder.gameObject.layer=9;
+#if UNITY_WEBGL && !UNITY_EDITOR
+                    if(b.model=="Beach")holder.gameObject.layer=BeachLayer;
+                    if(b.model=="City" && (b.part=="Street" || b.part=="Resort") && b.role=="")
+                        holder.gameObject.layer=DetailLayer;
+#endif
                     var mesh=Keep(decoder.ReadMesh(reader,b));
                     if(b.role=="sand")sand=mesh;
                     if(b.role=="breakwater")breakwater=mesh;

@@ -7,6 +7,10 @@ var PalmSoundLibrary = {
         window.dispatchEvent(new Event('palm-ready'));
     },
 
+    PalmFrameRate: function (fps) {
+        window.dispatchEvent(new CustomEvent('palm-fps', {detail:fps}));
+    },
+
     PalmHighQuality: function () {
         return document.documentElement.dataset.quality === 'smooth' ? 0 : 1;
     },

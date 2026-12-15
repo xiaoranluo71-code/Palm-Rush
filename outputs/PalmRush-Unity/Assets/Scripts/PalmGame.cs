@@ -66,7 +66,7 @@ namespace PalmRush
                 Input.multiTouchEnabled=true;
                 Input.simulateMouseWithTouches=false;
             }
-            Application.targetFrameRate=Tablet?30:60;
+            Application.targetFrameRate=Application.platform==RuntimePlatform.IPhonePlayer?30:60;
             QualitySettings.vSyncCount=Tablet?0:1;
             QualitySettings.antiAliasing=Tablet?0:4;
             QualitySettings.shadows=Tablet?ShadowQuality.Disable:ShadowQuality.All;
@@ -86,6 +86,14 @@ namespace PalmRush
             sun.shadows=Tablet?LightShadows.None:LightShadows.Soft;sun.shadowBias=.045f;sun.shadowNormalBias=.25f;
             RenderSettings.sun=sun;
 #if UNITY_WEBGL && !UNITY_EDITOR
+            float[] distances=new float[32];
+            distances[CoastWorld.BeachLayer]=125;
+            distances[CoastWorld.DetailLayer]=285;
+            cam.layerCullDistances=distances;
+            cam.layerCullSpherical=true;
+            distances[CoastWorld.BeachLayer]=43;
+            distances[CoastWorld.DetailLayer]=70;
+            sun.layerShadowCullDistances=distances;
             SetTabletQuality(PalmHighQuality());
 #endif
             RenderSettings.ambientMode=AmbientMode.Flat;
@@ -102,6 +110,10 @@ namespace PalmRush
             rear.enabled=false;rear.cullingMask=~((1<<8)|(1<<9));rear.allowHDR=false;
             rear.targetTexture=world.mirrors;rear.aspect=4;rear.fieldOfView=30;rear.farClipPlane=1200;
             rear.nearClipPlane=.26f;rear.clearFlags=CameraClearFlags.Skybox;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            rear.farClipPlane=210;
+            rear.cullingMask &= ~(1<<CoastWorld.BeachLayer);
+#endif
             perimeter=new CityRail(transform,world);
             drive=new Drive(world.data.obstacles,world.data.parked,City);
             gems=world.data.gems;gates=world.data.gates;taken=new bool[gems.Length];
@@ -163,6 +175,10 @@ namespace PalmRush
         static extern int PalmHighQuality();
         [System.Runtime.InteropServices.DllImport("__Internal")]
         static extern void PalmOverlay(int layout);
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern void PalmFrameRate(float fps);
+        float sampleTime;
+        int sampleFrames;
         int lastLayout=-1;
         bool sentFrame;
         [UnityEngine.Scripting.Preserve]
@@ -483,6 +499,19 @@ namespace PalmRush
         {
             if(hud==null)return;
             float dt=Mathf.Min(.1f,Time.deltaTime);
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // Measure sustained driving only. Ignore suspension and loading stalls.
+            if(state!="drive" || Time.unscaledDeltaTime>.25f){
+                sampleFrames=0;sampleTime=0;
+            }else{
+                sampleTime+=Time.unscaledDeltaTime;
+                sampleFrames++;
+                if(sampleTime>=2f){
+                    PalmFrameRate(sampleFrames/sampleTime);
+                    sampleTime=0;sampleFrames=0;
+                }
+            }
+#endif
             RadioKeys();
             if(state=="tour"){
                 tourTime+=dt;
