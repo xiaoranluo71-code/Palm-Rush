@@ -37,16 +37,26 @@ var PalmSoundLibrary = {
                     return;
                 }
             }
+            if (window.palmRadio) window.palmRadio.unlock(sound.context, sound.master);
             if (sound.context.state !== 'running')
                 sound.context.resume().catch(function () {});
         };
         sound.visibility = function () {
+            if (window.palmRadio) window.palmRadio.visibility();
             if (document.hidden && sound.master) sound.master.gain.value = 0;
         };
         document.addEventListener('visibilitychange', sound.visibility);
         ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (event) {
             document.addEventListener(event, sound.unlock, true);
         });
+    },
+
+    PalmRadioTune: function (preset, volume) {
+        if (window.palmRadio) window.palmRadio.tune(preset, volume);
+    },
+
+    PalmRadioProgress: function (preset) {
+        return window.palmRadio ? window.palmRadio.progress(preset) : -1;
     },
 
     PalmSoundRequest: function (mute, frames, rate) {
@@ -83,6 +93,7 @@ var PalmSoundLibrary = {
         ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (event) {
             document.removeEventListener(event, sound.unlock, true);
         });
+        if (window.palmRadio) window.palmRadio.close();
         if (sound.context) sound.context.close().catch(function () {});
         sound.context = sound.master = sound.unlock = sound.visibility = null;
         sound.next = 0;

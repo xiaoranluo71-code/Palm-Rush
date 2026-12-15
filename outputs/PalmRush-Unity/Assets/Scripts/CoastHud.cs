@@ -20,7 +20,7 @@ namespace PalmRush
         static readonly string[] TabletControls = {
             "左 / 右","左右转向", "加速","向前驾驶", "刹车","刹车 / 倒车", "漂移","手刹漂移",
             "氮气","氮气加速", "回正","回到道路", "视角","切换视角", "地图","全域地图",
-            "WAVE","开关电台", "暂停","驾驶指南 / 返回", "车型","切换车型", "山脚","地图直达山脚",
+            "电台","开关电台 / 切台", "暂停","驾驶指南 / 返回", "车型","切换车型", "山脚","地图直达山脚",
             "拖动","转动视线", "声音","声音开关", "钻石","补充氮气", "河谷","暂停 / 俯瞰河谷"
         };
         PalmTouch touch;
@@ -448,6 +448,7 @@ namespace PalmRush
             Icon(icon,r.center.x,r.center.y,23,over||active?Mint:White);
             return right-55;
         }
+        const float TabletRadioWidth=298;
         void Tools(PalmGame g,bool driving)
         {
             float right=w-pad;
@@ -458,18 +459,7 @@ namespace PalmRush
             if(touch==null)right=Tool(right,"fullscreen","expand");
             right=Tool(right,"sound",g.muted?"mute":"sound");
             if(driving)right=Tool(right,"camera","camera",g.view==1);
-            if(touch!=null && RadioStation.Presets.Length==1){
-                Rect wave=Box(right-162,pad,162,60);
-                bool over=Button(wave,"radio");
-                Panel(wave,over?Dark:Ink,10);
-                Color status=g.radio&&!g.muted?Mint:Edge;
-                for(int i=0;i<5;i++){
-                    float length=g.radio&&!g.muted?14+7*Mathf.Sin(Time.unscaledTime*9+i*2)+4*(i%2):5;
-                    Panel(Box(wave.x+15+i*6,wave.center.y-length/2,3.5f,length),status,2);
-                }
-                Label(Box(wave.x+54,wave.y+5,102,24),g.StationName,19,status,Start,true);
-                Label(Box(wave.x+54,wave.y+27,102,26),g.radio?g.TrackTitle:"OFF",17,White,Start);
-            }
+            if(touch!=null)Radio(g,Box(right-TabletRadioWidth,pad,TabletRadioWidth,62));
             else Radio(g,Box(right-228,pad-8,228,g.StationIndex==2?86:60));
         }
         void Radio(PalmGame g,Rect r)
@@ -486,7 +476,7 @@ namespace PalmRush
             Panel(Expand(r,1),power||tune?accent:Edge,10);
             Panel(r,Dark,9);
             if(power)Panel(Box(r.x+3,r.y+3,44,r.height-6),Rgb(0x35556b),7);
-            if(tune)Panel(Box(r.x+53,r.y+3,172,r.height-6),Rgb(0x254257),7);
+            if(tune)Panel(Box(r.x+53,r.y+3,r.width-56,r.height-6),Rgb(0x254257),7);
             Panel(Box(r.x+49,r.y+10,1,r.height-20),Edge);
             for(int j=0;j<5;j++)
             {
@@ -499,15 +489,15 @@ namespace PalmRush
             Panel(key,tune?accent:Rgb(0x3b5064),4);
             Label(key,touch==null?"X 切台":"切台",12,tune?Dark:White);
             Color title=playing?White:Rgb(0xc9d2df);
-            if(g.StationIndex==2)
+            if(g.StationIndex==2 && touch==null)
             {
                 Label(Box(r.x+61,r.y+25,159,28),g.TrackTitle,19,title,Start);
                 Label(Box(r.x+61,r.y+52,159,24),g.TrackArtist,16,playing?accent:title,Start);
             }
-            else Label(Box(r.x+61,r.y+25,159,27),g.TrackLabel,17,title,Start);
+            else Label(Box(r.x+61,r.y+25,r.width-69,27),g.TrackLabel,touch!=null && g.StationIndex==2?15:17,title,Start);
             if(progress>=0)
             {
-                var bar=Box(r.x+62,r.yMax-7,154,2.5f);
+                var bar=Box(r.x+62,r.yMax-7,r.width-74,2.5f);
                 Panel(bar,Edge,1);
                 bar.width*=Mathf.Clamp01(progress);
                 if(bar.width>0)Panel(bar,status,1);
@@ -736,7 +726,9 @@ namespace PalmRush
             }
             var tint=!race?Pink:(distance<50||now)&&turn!=North?Sun:Mint;
             float width=now?132f:226f;
-            Rect box=Box((w-width)/2,pad,width,52);
+            float left=(w-width)/2;
+            if(touch!=null)left=Mathf.Min(left,w-pad-4*74-TabletRadioWidth-14-width);
+            Rect box=Box(left,pad,width,52);
             Panel(box,Ink,9);
             Icon(turn,box.x+33,box.center.y,35,tint);
             if(!now)Label(Box(box.x+51,pad,82,52),distance>=1000?(distance*.001f).ToString("0.0")+" KM":Mathf.RoundToInt(distance)+" M",27,White,Mid,true);
@@ -811,7 +803,7 @@ namespace PalmRush
                 GuideRow(top+358,"第一视角",touch!=null?"按视角切换追车、驾驶座和远景。拖动转动视线。":"按 C 依次切换追车、驾驶座和远景。松开鼠标让视线回正。");
                 GuideRow(top+394,"限时挑战","在 150 秒内依次通过 "+g.gates.Length+" 个检查点。漂移和过点可补充氮气。");
                 GuideRow(top+430,"自由驾驶",(touch!=null?"从地图直达山脚。全域共 ":"B 直达山脚，G 俯瞰河谷。全域共 ")+g.gems.Length+" 枚钻石。");
-                GuideRow(top+466,"电台",touch!=null?"按 WAVE 开关电台。":"按 1 / 2 / 3 直达 WAVE、LUSH、SOUL，按 X 切台。");
+                GuideRow(top+466,"电台",touch!=null?"左侧开关电台，右侧切台。":"按 1 / 2 / 3 直达 WAVE、LUSH、SOUL，按 X 切台。");
                 Option(x-165,mid+292,330,50,"返回","back",true);
             }
             else if(g.state=="pause")

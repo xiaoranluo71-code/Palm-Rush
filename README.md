@@ -2,11 +2,11 @@
 
 从棕榈湾的海滨大道出发，向西穿过棕榈村，沿山路开到翡翠泉。自由驾驶、切换第一视角，或挑战 150 秒限时赛。
 
-## iPad 横屏试玩 · 1.9.2
+## iPad 横屏试玩 · 1.9.3
 
-**[立即开始游戏](https://xiaoranluo71-code.github.io/Palm-Rush/)** · [触控指南与构建说明](ipad/) · [网页版本下载](https://github.com/xiaoranluo71-code/Palm-Rush/releases/tag/v1.9.2-ipad)
+**[立即开始游戏](https://xiaoranluo71-code.github.io/Palm-Rush/)** · [触控指南与构建说明](ipad/) · [网页版本下载](https://github.com/xiaoranluo71-code/Palm-Rush/releases/tag/v1.9.3-ipad)
 
-用 iPad 的 Safari 横屏打开，点右上角的四角图标进入或退出全屏。在主菜单或暂停页左上角切换「高清」和「流畅」。驾驶目标为 60 FPS，分辨率随负载自动调整。首次加载约 62 MiB。网页试玩版保留原创电台 WAVE 98.6《Late Tide》。
+用 iPad 的 Safari 横屏打开，点右上角的四角图标进入或退出全屏。在主菜单或暂停页左上角切换「高清」和「流畅」。驾驶目标为 60 FPS，分辨率随负载自动调整。首次加载约 62 MiB。点击顶部电台的歌名可依次切换《Late Tide》、SZA 的《Snooze》和 Olivia Dean 的《Man I Need》。两首录音在首次选台时加载。
 
 [![在 iPad 触控界面驾驶皮卡，点击进入试玩](ipad/beach.jpg)](https://xiaoranluo71-code.github.io/Palm-Rush/)
 

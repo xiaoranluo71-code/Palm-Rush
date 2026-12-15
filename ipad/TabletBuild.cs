@@ -9,10 +9,10 @@ namespace PalmRush {
     public static class TabletBuild {
         public static void Export() {
             if (File.Exists("Assets/Resources/Radio/Snooze.mp3") || Directory.Exists("Assets/Resources/Radio"))
-                throw new BuildFailedException("The browser build must not include recorded radio tracks.");
+                throw new BuildFailedException("Keep streamed music outside the Unity data archive.");
             PlayerSettings.companyName = "Palm Bay";
             PlayerSettings.productName = "Palm Rush";
-            PlayerSettings.bundleVersion = "1.9.2";
+            PlayerSettings.bundleVersion = "1.9.3";
             PlayerSettings.colorSpace = ColorSpace.Gamma;
             PlayerSettings.runInBackground = false;
             PlayerSettings.SplashScreen.show = false;

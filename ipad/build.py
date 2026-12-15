@@ -20,10 +20,11 @@ def stage():
         target = project/name
         if target.exists():
             shutil.rmtree(target)
-        shutil.copytree(source,target,ignore=shutil.ignore_patterns('Radio','Radio.meta','LushRadio.png*','SoulRadio.png*','.DS_Store'))
+        shutil.copytree(source,target,ignore=shutil.ignore_patterns('Radio','Radio.meta','.DS_Store'))
     partition(assets/'Resources')
     credit = assets/'StreamingAssets/ThirdPartyNotices.txt'
-    credit.write_text('PALM RUSH / iPad Web Edition\n\nMusic: WAVE 98.6 — Late Tide (procedural)\n\nEnvironment artwork\n' + credit.read_text().split('Environment artwork\n',1)[1])
+    credit.write_text(credit.read_text().replace('Unity edition','iPad Web edition').replace(
+        'Music\n-----\n','Music\n-----\nWAVE 98.6 plays “Late Tide” (procedural).\n'))
     shutil.copy2(here/'TabletBuild.cs', assets/'Editor/TabletBuild.cs')
     (assets/'Editor/TabletBuild.cs.meta').write_text('fileFormatVersion: 2\nguid: c3da7bfc01014b429d9e69a3a42dc613\n')
 
@@ -32,6 +33,17 @@ def package():
     source = cache/'Coast'
     files = [source/'Build'/('Coast.'+suffix) for suffix in (
         'loader.js','framework.js.unityweb','wasm.unityweb','data.unityweb')]
+    # Keep recordings separate from Unity's startup payload. WebKit streams
+    # them on first selection without unpacking PCM into WebAssembly memory.
+    radio = game/'Assets/Resources/Radio'
+    song = cache/'ManINeed.m4a'
+    if shutil.which('afconvert'):
+        subprocess.run(['afconvert','-f','m4af','-d','aac','-b','192000',
+                        radio/'ManINeed.wav',song],check=True)
+    else:
+        subprocess.run(['ffmpeg','-y','-loglevel','error','-i',radio/'ManINeed.wav',
+                        '-c:a','aac','-b:a','192k','-movflags','+faststart',song],check=True)
+    files.extend([here/'radio.js',radio/'Snooze.mp3',song])
     digest = hashlib.sha256()
     for f in files:
         digest.update(f.read_bytes())

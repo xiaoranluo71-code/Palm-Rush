@@ -17,10 +17,8 @@ namespace PalmRush
         }
         internal static readonly RadioStation[] Presets={
             new RadioStation("WAVE 98.6","Late Tide",null,null,null,0),
-#if !UNITY_WEBGL
             new RadioStation("LUSH 105.3","Snooze","SZA","Radio/Snooze","LushRadio",.245f),
             new RadioStation("SOUL 102.7","Man I Need","Olivia Dean","Radio/ManINeed","SoulRadio",.232f)
-#endif
         };
     }
 
@@ -60,7 +58,22 @@ namespace PalmRush
         [System.Runtime.InteropServices.DllImport("__Internal")]
         static extern void PalmSoundClose();
 
-        public float SongProgress(int preset) => -1;
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern void PalmRadioTune(int preset, float volume);
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern float PalmRadioProgress(int preset);
+
+        int webPreset = -1;
+        public float SongProgress(int preset) => preset > 0 ? PalmRadioProgress(preset) : -1;
+        void UpdateSong(int preset)
+        {
+            // WAVE uses the procedural mix, so only recorded stations need a stream.
+            if (preset == 0) preset = -1;
+            if (preset == webPreset) return;
+            webPreset = preset;
+            PalmRadioTune(preset, preset < 0 ? 0 : RadioStation.Presets[preset].volume);
+        }
+
         void OnEnable()
         {
             dsp = new Dsp(WebRate);
@@ -68,6 +81,7 @@ namespace PalmRush
         }
         void OnDisable()
         {
+            webPreset = -1;
             PalmSoundClose();
             dsp = null;
         }
@@ -170,9 +184,7 @@ namespace PalmRush
             drifting = drift;
             muted = mute;
             radioOn = radio && station==0;
-#if !UNITY_WEBGL || UNITY_EDITOR
             UpdateSong(driving && radio && !mute ? station : -1);
-#endif
             running = driving;
         }
 

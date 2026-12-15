@@ -1,8 +1,22 @@
 # Palm Rush · iPad 横屏试玩版
 
-**[用 Safari 开始游戏](https://xiaoranluo71-code.github.io/Palm-Rush/)** · [下载网页部署包](https://github.com/xiaoranluo71-code/Palm-Rush/releases/download/v1.9.2-ipad/PalmRush-iPad-Web-1.9.2.zip)
+**[用 Safari 开始游戏](https://xiaoranluo71-code.github.io/Palm-Rush/)** · [下载网页部署包](https://github.com/xiaoranluo71-code/Palm-Rush/releases/download/v1.9.3-ipad/PalmRush-iPad-Web-1.9.3.zip)
 
 横放 iPad，打开链接，等待海滩和车辆出现。第一次载入约 62 MiB，建议使用无线局域网。游玩时仍建议保持联网。
+
+## 1.9.3 车载电台
+
+每次打开游戏默认选中 WAVE。点顶部的歌名或「切台」顺序切换频道，第三台之后回到第一台。点电台左侧波形开关音乐，扬声器控制全部声音。
+
+| 顺序 | 频道 | 歌曲 | 歌手 |
+| --- | --- | --- | --- |
+| 1 | WAVE 98.6 | Late Tide | 游戏原创配乐 |
+| 2 | LUSH 105.3 | Snooze | SZA |
+| 3 | SOUL 102.7 | Man I Need | Olivia Dean |
+
+两首录音在首次切入时分别加载，播放完毕后自动单曲循环。驾驶中切走再切回，会从上次的位置继续播放。外接键盘可按 **X** 切台、**1 / 2 / 3** 直接选台、**V** 开关电台。
+
+![顶部电台正在播放 SZA 的 Snooze](radio.jpg)
 
 ## 1.9.2 驾驶性能
 
@@ -32,7 +46,7 @@
 | 漂移 / 氮气 | 转弯时拉手刹 / 加速并消耗氮气 |
 | 回正 | 将车移回附近道路 |
 | 切换车型 | 在皮卡和跑车之间切换 |
-| WAVE 98.6 / 扬声器 | 开关原创电台《Late Tide》 / 开关全部声音 |
+| 电台波形 / 歌名 / 扬声器 | 开关电台 / 切台 / 开关全部声音 |
 | 暂停 | 继续、重新开始、查看驾驶指南或返回主菜单 |
 
 ![驾驶座内的限时挑战](cockpit.jpg)
@@ -41,13 +55,13 @@
 
 ## 兼容性
 
-此版本在浏览器中运行，无需安装 IPA。需要支持 WebGL 2 和 WebAssembly 的浏览器。建议使用较新的 iPadOS 和独立的横屏 Safari 标签页。遇到内存不足时，可关闭其他大型网页再刷新。游戏目标为 60 帧每秒，实际表现取决于设备。网页包仅包含合成电台、车辆和环境音效。
+此版本在浏览器中运行，无需安装 IPA。需要支持 WebGL 2 和 WebAssembly 的浏览器。建议使用较新的 iPadOS 和独立的横屏 Safari 标签页。遇到内存不足时，可关闭其他大型网页再刷新。游戏目标为 60 帧每秒，实际表现取决于设备。首次选中两首录音时分别需要加载约 7.8 MiB 和 4.1 MiB。
 
-网页版已在 macOS WebKit 中验证加载，并在 Chromium 的 1024 × 768 触屏模拟环境中测试了全屏进出、画质切换与记忆、多指驾驶、地图、第一视角、山脚传送、旋转暂停和限时挑战。尚未在实体 iPad 上验证。
+网页版已在 macOS WebKit 中验证加载，并在 Chromium 的 1024 × 768 触屏模拟环境中测试了全屏进出、画质切换与记忆、多指驾驶、地图、第一视角、山脚传送、旋转暂停和限时挑战。两首录音已在 macOS WebKit 中检测到音频信号，并在 Chromium 触屏模拟中验证切台、续播、曲终循环和静音。尚未在实体 iPad 上验证。
 
 ## 重新构建
 
-源码位于 [Unity 工程](../outputs/PalmRush-Unity/)。使用 Unity 6000.7.0f1、对应的 WebGL Build Support 和 Python 3。在仓库根目录执行以下命令。非默认安装位置可设置环境变量 `UNITY_EDITOR` 指向 Unity 可执行文件。
+源码位于 [Unity 工程](../outputs/PalmRush-Unity/)。使用 Unity 6000.7.0f1、对应的 WebGL Build Support 和 Python 3。转换音频使用 macOS 自带的 afconvert，其他系统需安装含 AAC 编码器的 FFmpeg。在仓库根目录执行以下命令。非默认安装位置可设置环境变量 `UNITY_EDITOR` 指向 Unity 可执行文件。
 
 ```sh
 python3 ipad/build.py
@@ -56,4 +70,4 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory release/ipad/site
 
 在同一台电脑打开 [本地试玩页](http://127.0.0.1:8080/)。也可以解压版本页的网页包，将服务器目录指向包含 `index.html` 的文件夹。直接从文件管理器打开 HTML 无法正常加载 Unity 资源。
 
-构建脚本在 `release/ipad/Project` 创建独立工程，保留 Unity 缓存并重新生成源文件副本。不要在此目录中直接开发。网页构建会排除录音资源，压缩游戏数据并生成带有内容哈希的资源目录。发布时仅部署 `release/ipad/site` 的内容到 [gh-pages](https://github.com/xiaoranluo71-code/Palm-Rush/tree/gh-pages) 分支根目录，保留 `.nojekyll` 和素材声明。
+构建脚本在 `release/ipad/Project` 创建独立工程，保留 Unity 缓存并重新生成源文件副本。不要在此目录中直接开发。网页构建将录音放在 Unity 数据包外，和播放器一起放入带有内容哈希的目录。部署服务器应支持 HTTP Range 请求，便于 Safari 播放和跳转。发布时仅部署 `release/ipad/site` 的内容到 [gh-pages](https://github.com/xiaoranluo71-code/Palm-Rush/tree/gh-pages) 分支根目录，保留 `.nojekyll` 和素材声明。
