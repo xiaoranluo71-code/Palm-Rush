@@ -451,6 +451,9 @@ namespace PalmRush
         void Tools(PalmGame g,bool driving)
         {
             float right=w-pad;
+            // Leave the outermost disk to the HTML button. Fullscreen must be
+            // requested inside the original browser gesture, not a later Unity frame.
+            if(Application.platform==RuntimePlatform.WebGLPlayer)right-=74;
             if(driving)right=Tool(right,"pause","pause");
             if(touch==null)right=Tool(right,"fullscreen","expand");
             right=Tool(right,"sound",g.muted?"mute":"sound");

@@ -7,6 +7,14 @@ var PalmSoundLibrary = {
         window.dispatchEvent(new Event('palm-ready'));
     },
 
+    PalmHighQuality: function () {
+        return document.documentElement.dataset.quality === 'smooth' ? 0 : 1;
+    },
+
+    PalmOverlay: function (layout) {
+        window.dispatchEvent(new CustomEvent('palm-overlay', {detail:layout}));
+    },
+
     PalmSoundInit: function () {
         var sound = PalmSound;
         if (sound.unlock) return;

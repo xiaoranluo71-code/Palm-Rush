@@ -109,7 +109,7 @@ namespace PalmRush
             var manifest=Resources.Load<TextAsset>("SceneData");
             data=JsonUtility.FromJson<WorldData>(manifest.text);
             Resources.UnloadAsset(manifest);
-            int mirrorHeight=tablet?96:144;
+            int mirrorHeight=tablet?128:144;
             mirrors=Keep(new RenderTexture(mirrorHeight*4,mirrorHeight,24,RenderTextureFormat.ARGB32){name="Rear camera",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp});
             mirrors.Create();
             var horizon=Create("Horizon");

@@ -85,6 +85,9 @@ namespace PalmRush
             sun.color=RGB(0xfff2dd);sun.intensity=1.12f;
             sun.shadows=Tablet?LightShadows.None:LightShadows.Soft;sun.shadowBias=.045f;sun.shadowNormalBias=.25f;
             RenderSettings.sun=sun;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            SetTabletQuality(PalmHighQuality());
+#endif
             RenderSettings.ambientMode=AmbientMode.Flat;
             RenderSettings.ambientLight=new Color(.65f,.69f,.75f);
             world=new CoastWorld(transform);
@@ -156,7 +159,27 @@ namespace PalmRush
 #if UNITY_WEBGL && !UNITY_EDITOR
         [System.Runtime.InteropServices.DllImport("__Internal")]
         static extern void PalmFirstFrame();
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern int PalmHighQuality();
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern void PalmOverlay(int layout);
+        int lastLayout=-1;
         bool sentFrame;
+        [UnityEngine.Scripting.Preserve]
+        public void SetTabletQuality(int enabledHD)
+        {
+            bool hd=enabledHD!=0;
+            var sun=RenderSettings.sun;
+            // A single near shadow map keeps contact detail without drawing
+            // distant city blocks for a second cascade on a tablet.
+            QualitySettings.shadowCascades=1;
+            QualitySettings.shadowDistance=40f;
+            QualitySettings.shadowResolution=ShadowResolution.Medium;
+            QualitySettings.shadows=hd?ShadowQuality.HardOnly:ShadowQuality.Disable;
+            sun.shadowCustomResolution=1024;
+            sun.shadowStrength=.78f;
+            sun.shadows=hd?LightShadows.Hard:LightShadows.None;
+        }
         // Browser or multitasking viewports can cover the canvas without losing focus.
         [UnityEngine.Scripting.Preserve]
         public void SuspendTablet()
@@ -170,6 +193,9 @@ namespace PalmRush
         {
             if(state!="tour")hud?.Draw(this);
 #if UNITY_WEBGL && !UNITY_EDITOR
+            int layout=(state=="menu" || state=="pause") ? 2 :
+                (state=="tour" || (state=="drive" && photo)) ? 0 : 1;
+            if(lastLayout!=layout) { lastLayout=layout; PalmOverlay(layout); }
             if(!sentFrame && hud!=null && Event.current.type==EventType.Repaint){
                 sentFrame=true;
                 PalmFirstFrame();
@@ -291,7 +317,7 @@ namespace PalmRush
         }
         void Keys()
         {
-            if(Press(KeyCode.F))Act("fullscreen");
+            if(Application.platform!=RuntimePlatform.WebGLPlayer && Press(KeyCode.F))Act("fullscreen");
             if(Press(KeyCode.Escape)||Press(KeyCode.P)){
                 if(state=="drive")Act("pause");
                 else if(state!="menu")Act("back");

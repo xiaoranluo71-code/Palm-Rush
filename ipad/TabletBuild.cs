@@ -12,7 +12,7 @@ namespace PalmRush {
                 throw new BuildFailedException("The browser build must not include recorded radio tracks.");
             PlayerSettings.companyName = "Palm Bay";
             PlayerSettings.productName = "Palm Rush";
-            PlayerSettings.bundleVersion = "1.9.0";
+            PlayerSettings.bundleVersion = "1.9.1";
             PlayerSettings.colorSpace = ColorSpace.Gamma;
             PlayerSettings.runInBackground = false;
             PlayerSettings.SplashScreen.show = false;

@@ -2,11 +2,11 @@
 
 从棕榈湾的海滨大道出发，向西穿过棕榈村，沿山路开到翡翠泉。自由驾驶、切换第一视角，或挑战 150 秒限时赛。
 
-## iPad 横屏试玩 · 1.9.0
+## iPad 横屏试玩 · 1.9.1
 
-**[立即开始游戏](https://xiaoranluo71-code.github.io/Palm-Rush/)** · [触控指南与构建说明](ipad/) · [网页版本下载](https://github.com/xiaoranluo71-code/Palm-Rush/releases/tag/v1.9.0-ipad)
+**[立即开始游戏](https://xiaoranluo71-code.github.io/Palm-Rush/)** · [触控指南与构建说明](ipad/) · [网页版本下载](https://github.com/xiaoranluo71-code/Palm-Rush/releases/tag/v1.9.1-ipad)
 
-用 iPad 的 Safari 横屏打开。左手滑动转向，右手按住加速，点相机切换驾驶座，点小地图前往翡翠岭。首次加载约 54 MiB。网页试玩版保留原创电台 WAVE 98.6《Late Tide》。
+用 iPad 的 Safari 横屏打开，点右上角的四角图标进入或退出全屏。在主菜单或暂停页左上角切换「高清」和「流畅」。首次加载约 64 MiB。网页试玩版保留原创电台 WAVE 98.6《Late Tide》。
 
 [![在 iPad 触控界面驾驶皮卡，点击进入试玩](ipad/beach.jpg)](https://xiaoranluo71-code.github.io/Palm-Rush/)
 

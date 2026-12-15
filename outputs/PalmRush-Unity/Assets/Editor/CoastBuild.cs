@@ -38,15 +38,21 @@ namespace PalmRush
             imp.textureCompression=TextureImporterCompression.Uncompressed;
             imp.npotScale=TextureImporterNPOTScale.None;
 #if UNITY_WEBGL
-            // Keep small surface maps cheap. Preserve lettering on the large atlases.
-            imp.maxTextureSize=name.EndsWith("Signs") || name=="PollosArt" || name=="Logo" || name=="Sky" ? 1024 : 512;
+            // Prioritize oblique surfaces, foliage silhouettes and small dashboard lettering.
+            bool ground=name=="sand" || name=="sand-n" || name=="asphalt";
+            bool detailed=name.EndsWith("Signs") || name=="PollosArt" || name=="Logo"
+                || name=="GroveFoliage" || name=="RidgeTrees" || name=="Digits"
+                || name=="Tex003" || name=="Tex007" || name=="Tex008" || name=="Tex009"
+                || name=="Tex024" || name=="Tex026" || name.StartsWith("Tex04") || name.StartsWith("Tex05");
+            imp.maxTextureSize=name=="Sky" ? 2048 : ground || detailed ? 1024 : 512;
+            imp.anisoLevel=ground ? 8 : 4;
 #else
             imp.maxTextureSize=4096;
+            imp.anisoLevel=4;
 #endif
             imp.sRGBTexture=name!="sand-n"&&name!="grain";
             imp.mipmapEnabled=true;
             imp.wrapMode=name=="Logo"||name.StartsWith("Sign")||name=="Digits"?TextureWrapMode.Clamp:TextureWrapMode.Repeat;
-            imp.anisoLevel=4;
             imp.alphaIsTransparency=assetPath.EndsWith(".png")&&name!="Sky";
             imp.filterMode=FilterMode.Trilinear;
         }
