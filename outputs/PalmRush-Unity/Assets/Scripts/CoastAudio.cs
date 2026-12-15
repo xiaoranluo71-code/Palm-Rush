@@ -17,12 +17,16 @@ namespace PalmRush
         }
         internal static readonly RadioStation[] Presets={
             new RadioStation("WAVE 98.6","Late Tide",null,null,null,0),
+#if !UNITY_WEBGL
             new RadioStation("LUSH 105.3","Snooze","SZA","Radio/Snooze","LushRadio",.245f),
             new RadioStation("SOUL 102.7","Man I Need","Olivia Dean","Radio/ManINeed","SoulRadio",.232f)
+#endif
         };
     }
 
+#if !UNITY_WEBGL || UNITY_EDITOR
     [RequireComponent(typeof(AudioSource))]
+#endif
     [DisallowMultipleComponent]
     public sealed class CoastAudio : MonoBehaviour
     {
@@ -41,6 +45,46 @@ namespace PalmRush
         readonly Request[] queue = new Request[QueueMask + 1];
         volatile int read, write;
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // Web players have no Unity audio-thread callback. Run the same score
+        // and vehicle DSP in short batches, paced by the browser's audio clock.
+        const int WebRate = 24000, WebFrames = 1024;
+        readonly float[] stereoBlock = new float[WebFrames * 2];
+        float tailUntil;
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern void PalmSoundInit();
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern int PalmSoundRequest(int muted, int frames, int rate);
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern void PalmSoundQueue(float[] stereo, int frames, int rate);
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern void PalmSoundClose();
+
+        public float SongProgress(int preset) => -1;
+        void OnEnable()
+        {
+            dsp = new Dsp(WebRate);
+            PalmSoundInit();
+        }
+        void OnDisable()
+        {
+            PalmSoundClose();
+            dsp = null;
+        }
+        void LateUpdate()
+        {
+            int blocks = PalmSoundRequest(muted ? 1 : 0, WebFrames, WebRate);
+            if (muted) { read = write; return; }
+            if (running || read != write) tailUntil = Time.unscaledTime + 2;
+            if (Time.unscaledTime > tailUntil) return;
+            for (int i = 0; i < blocks; ++i)
+            {
+                Array.Clear(stereoBlock, 0, stereoBlock.Length);
+                RenderAudio(stereoBlock, 2);
+                PalmSoundQueue(stereoBlock, WebFrames, WebRate);
+            }
+        }
+#else
         // WAVE is synthesized in OnAudioFilterRead. Each recorded preset has its
         // own playback cursor so switching does not need a seek or a reload.
         readonly AudioSource[] songs=new AudioSource[RadioStation.Presets.Length];
@@ -108,6 +152,8 @@ namespace PalmRush
             if (rate < 8000) rate = 48000;
             if (dsp == null || dsp.rate != rate) dsp = new Dsp(rate);
         }
+        void OnAudioFilterRead(float[] data, int channels) => RenderAudio(data, channels);
+#endif
 
         public void SetMix(bool mute, bool radio, bool driving, float speed,
                            float turn, bool drift, bool boost, float x, float coast, float z, int station)
@@ -124,7 +170,9 @@ namespace PalmRush
             drifting = drift;
             muted = mute;
             radioOn = radio && station==0;
+#if !UNITY_WEBGL || UNITY_EDITOR
             UpdateSong(driving && radio && !mute ? station : -1);
+#endif
             running = driving;
         }
 
@@ -172,7 +220,7 @@ namespace PalmRush
             }
         }
 
-        void OnAudioFilterRead(float[] data, int channels)
+        void RenderAudio(float[] data, int channels)
         {
             Dsp engine = dsp;
             if (engine == null || channels < 1) return;

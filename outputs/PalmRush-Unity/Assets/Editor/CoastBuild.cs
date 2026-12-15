@@ -37,7 +37,12 @@ namespace PalmRush
             imp.textureType=TextureImporterType.Default;
             imp.textureCompression=TextureImporterCompression.Uncompressed;
             imp.npotScale=TextureImporterNPOTScale.None;
+#if UNITY_WEBGL
+            // Keep small surface maps cheap. Preserve lettering on the large atlases.
+            imp.maxTextureSize=name.EndsWith("Signs") || name=="PollosArt" || name=="Logo" || name=="Sky" ? 1024 : 512;
+#else
             imp.maxTextureSize=4096;
+#endif
             imp.sRGBTexture=name!="sand-n"&&name!="grain";
             imp.mipmapEnabled=true;
             imp.wrapMode=name=="Logo"||name.StartsWith("Sign")||name=="Digits"?TextureWrapMode.Clamp:TextureWrapMode.Repeat;

@@ -1,14 +1,24 @@
 # Palm Rush · 霓虹海岸
 
-从棕榈湾的海滨大道出发，向西穿过棕榈村，沿山路开到翡翠泉。可以自由驾驶、参加竞速，或在驾驶座里收听三频道电台。
+从棕榈湾的海滨大道出发，向西穿过棕榈村，沿山路开到翡翠泉。自由驾驶、切换第一视角，或挑战 150 秒限时赛。
+
+## iPad 横屏试玩 · 1.9.0
+
+**[立即开始游戏](https://xiaoranluo71-code.github.io/Palm-Rush/)** · [触控指南与构建说明](ipad/) · [网页版本下载](https://github.com/xiaoranluo71-code/Palm-Rush/releases/tag/v1.9.0-ipad)
+
+用 iPad 的 Safari 横屏打开。左手滑动转向，右手按住加速，点相机切换驾驶座，点小地图前往翡翠岭。首次加载约 54 MiB。网页试玩版保留原创电台 WAVE 98.6《Late Tide》。
+
+[![在 iPad 触控界面驾驶皮卡，点击进入试玩](ipad/beach.jpg)](https://xiaoranluo71-code.github.io/Palm-Rush/)
+
+## macOS 版 · 1.8.1
 
 **1.8.1** 修复了西北城区山体遮挡道路的问题。查看 [修复前](outputs/PalmRush-Northwest-Before.jpg) 和 [修复后](outputs/PalmRush-Northwest-After.jpg) 的画面。
 
-[下载 macOS 游戏](https://github.com/xiaoranluo71-code/Palm-Rush/releases/download/v1.8.1/PalmRush-macOS-1.8.1.zip) · [下载 Unity 工程](https://github.com/xiaoranluo71-code/Palm-Rush/releases/download/v1.8.1/PalmRush-Unity.zip) · [操作指南和更新记录](outputs/PalmRush-Unity/README.md)
+[下载 macOS 游戏](https://github.com/xiaoranluo71-code/Palm-Rush/releases/download/v1.8.1/PalmRush-macOS-1.8.1.zip) · [下载 1.8.1 Unity 工程](https://github.com/xiaoranluo71-code/Palm-Rush/releases/download/v1.8.1/PalmRush-Unity.zip) · [操作指南和更新记录](outputs/PalmRush-Unity/README.md)
 
 ![棕榈村南侧路口](outputs/PalmRush-Pollos.jpg)
 
-## 开始游戏
+### 在 Mac 上开始游戏
 
 解压 macOS 游戏包，打开 `PalmRush.app`。本地构建未经 Apple 公证。可使用 [版本页](https://github.com/xiaoranluo71-code/Palm-Rush/releases/tag/v1.8.1) 中的 `SHA256SUMS.txt` 校验两个下载包。
 
@@ -21,6 +31,8 @@
 | 驾驶指南 / 暂停 | H / Esc |
 
 ## 继续开发
+
+主分支包含最新的 iPad 触控和网页构建代码。要生成可部署的 iPad 网页，请参阅 [构建说明](ipad/README.md#重新构建)。
 
 用 Unity Hub 添加 [outputs/PalmRush-Unity](outputs/PalmRush-Unity/)，选择 Unity `6000.7.0f1`。在编辑器中选择 **Palm Rush → Open Palm Bay**，按 Play 运行。通过 **Palm Rush → Build macOS** 打包。工程已包含烘焙好的场景、碰撞数据、贴图和电台音频。
 

@@ -37,6 +37,8 @@ namespace PalmRush
         public Vector3[] MountainRiver => world.data.mountainRiver;
         public int MountainFork => world.data.mountainFork;
         bool enteredVillage,enteredPass,reachedSpring;
+        internal static bool Tablet => Application.platform==RuntimePlatform.WebGLPlayer || Application.platform==RuntimePlatform.IPhonePlayer;
+        internal readonly PalmTouch touch=new PalmTouch();
         CoastHud hud;
         BeachFX effects;
         CoastAudio sound;
@@ -60,10 +62,14 @@ namespace PalmRush
         static float Distance(float x,float z,Vector2 b)=>Mathf.Sqrt((x-b.x)*(x-b.x)+(z-b.y)*(z-b.y));
         void Awake()
         {
-            Application.targetFrameRate=60;
-            QualitySettings.vSyncCount=1;
-            QualitySettings.antiAliasing=4;
-            QualitySettings.shadows=ShadowQuality.All;
+            if(Tablet){
+                Input.multiTouchEnabled=true;
+                Input.simulateMouseWithTouches=false;
+            }
+            Application.targetFrameRate=Tablet?30:60;
+            QualitySettings.vSyncCount=Tablet?0:1;
+            QualitySettings.antiAliasing=Tablet?0:4;
+            QualitySettings.shadows=Tablet?ShadowQuality.Disable:ShadowQuality.All;
             QualitySettings.shadowResolution=ShadowResolution.High;
             QualitySettings.shadowDistance=89;
             QualitySettings.shadowCascades=2;
@@ -77,7 +83,7 @@ namespace PalmRush
             sun.type=LightType.Directional;
             sun.transform.rotation=Quaternion.LookRotation(new Vector3(-55,-67,42));
             sun.color=RGB(0xfff2dd);sun.intensity=1.12f;
-            sun.shadows=LightShadows.Soft;sun.shadowBias=.045f;sun.shadowNormalBias=.25f;
+            sun.shadows=Tablet?LightShadows.None:LightShadows.Soft;sun.shadowBias=.045f;sun.shadowNormalBias=.25f;
             RenderSettings.sun=sun;
             RenderSettings.ambientMode=AmbientMode.Flat;
             RenderSettings.ambientLight=new Color(.65f,.69f,.75f);
@@ -147,8 +153,30 @@ namespace PalmRush
             impacts?.Dispose();beachPhysics?.Dispose();
             perimeter?.Dispose();hud?.Dispose();effects?.Dispose();world?.Dispose();
         }
-        void OnGUI(){if(state!="tour")hud?.Draw(this);}
-        void OnApplicationFocus(bool focus){if(!focus&&state=="tour")EndTour();if(!focus&&state=="drive")Act("pause");}
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern void PalmFirstFrame();
+        bool sentFrame;
+        // Browser or multitasking viewports can cover the canvas without losing focus.
+        [UnityEngine.Scripting.Preserve]
+        public void SuspendTablet()
+        {
+            touch.Reset();
+            if(state=="tour") EndTour();
+            if(state=="drive") Act("pause");
+        }
+#endif
+        void OnGUI()
+        {
+            if(state!="tour")hud?.Draw(this);
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if(!sentFrame && hud!=null && Event.current.type==EventType.Repaint){
+                sentFrame=true;
+                PalmFirstFrame();
+            }
+#endif
+        }
+        void OnApplicationFocus(bool focus){if(!focus)touch.Reset();if(!focus&&state=="tour")EndTour();if(!focus&&state=="drive")Act("pause");}
         void Save()
         {
             PlayerPrefs.SetFloat(Pref+"best",best);
@@ -173,7 +201,8 @@ namespace PalmRush
             System.Array.Clear(taken,0,taken.Length);
             world.Paint(palette[paint]);
             if(state=="drive"){
-                Notify(mode=="race"?"按 W 出发  ·  150 秒限时挑战":beach?"按 W 沿海岸驾驶  ·  向左可进城":"第一个路口左转直行去棕榈村  ·  右转去海滩",4);
+                if(Tablet)Notify(mode=="race"?"按加速出发  ·  150 秒限时挑战":beach?"按加速沿海岸驾驶  ·  向左可进城":"第一个路口左转直行去棕榈村  ·  右转去海滩",4);
+                else Notify(mode=="race"?"按 W 出发  ·  150 秒限时挑战":beach?"按 W 沿海岸驾驶  ·  向左可进城":"第一个路口左转直行去棕榈村  ·  右转去海滩",4);
                 sound.Cue("start");
             }
             cam.fieldOfView=view==1?63:view==2?62:54;
@@ -195,7 +224,13 @@ namespace PalmRush
             }
             switch(action)
             {
-                case "tour":StartTour();return;
+                case "tour":
+                    if(mode=="free"&&state=="pause")state="drive";
+                    StartTour();return;
+                case "recover":
+                    if(state!="drive")return;
+                    if(mode=="race")drive.Recover(float.NaN);
+                    drive.Recover(CoastHud.RouteYaw(this));camHeading=drive.yaw;Center();Notify("已回到道路");return;
                 case "mountain":
                     if(state=="menu")Begin("free",false);
                     if(mode!="free")return;
@@ -204,7 +239,7 @@ namespace PalmRush
                     drive.x=foot.x; drive.z=foot.y;drive.ResetMotion(0);
                     camHeading=lean=tilt=shockPitch=shockRoll=0;recoil=Vector3.zero;
                     Center();UpdateGate();Present(0);
-                    Notify("翡翠岭  ·  沿山路前往翡翠泉  ·  G 俯瞰河谷",3.7f);break;
+                    Notify(Tablet?"翡翠岭  ·  沿山路前往翡翠泉":"翡翠岭  ·  沿山路前往翡翠泉  ·  G 俯瞰河谷",3.7f);break;
                 case "menu": Begin("menu",true);return;
                 case "race": Begin("race",false);return;
                 case "beach":case "city":Begin("free",action=="beach");return;
@@ -236,6 +271,7 @@ namespace PalmRush
         static bool Held(KeyCode k)=>Input.GetKey(k);
         void Tune(int index)
         {
+            if((uint)index>=RadioStation.Presets.Length)return;
             StationIndex=index;
             bool wasOff=!radio;
             radio=true;
@@ -275,11 +311,7 @@ namespace PalmRush
             else if(state=="drive"){
                 if(Press(KeyCode.C))Act("camera");
                 if(Press(KeyCode.J)){photo=!photo;UpdateGate();}
-                if(Press(KeyCode.R)){
-                    // From the sand, plan the next turn from the recovery lane on the boulevard.
-                    if(mode=="race")drive.Recover(float.NaN);
-                    drive.Recover(CoastHud.RouteYaw(this));camHeading=drive.yaw;Center();Notify("已回到道路");
-                }
+                if(Press(KeyCode.R))Act("recover");
             }else if(Press(KeyCode.Return))Act(state=="win"||state=="fail"?"race":"back");
         }
         void Finish(bool win){
@@ -327,6 +359,10 @@ namespace PalmRush
             bool gas=Held(KeyCode.W)||Held(KeyCode.UpArrow),reverse=Held(KeyCode.S)||Held(KeyCode.DownArrow);
             float steer=(Held(KeyCode.A)||Held(KeyCode.LeftArrow)?1:0)-(Held(KeyCode.D)||Held(KeyCode.RightArrow)?1:0);
             bool hand=Held(KeyCode.Space),nitro=Held(KeyCode.LeftShift)||Held(KeyCode.RightShift);
+            if(Tablet){
+                if(touch.Steering!=0)steer=touch.Steering;
+                gas|=touch.Gas; reverse|=touch.Brake; hand|=touch.Drift; nitro|=touch.Nitro;
+            }
             if(!running&&(gas||reverse)){running=true;toast="";}
             int steps=Mathf.Max(1,Mathf.CeilToInt(dt*100));
             for(int k=0;k<steps&&state=="drive";k++)
@@ -364,7 +400,7 @@ namespace PalmRush
                     enteredPass=true;Notify("翡翠岭  ·  连续急弯，注意减速",2.4f);
                 }
                 if(!reachedSpring&&Distance(drive.x,drive.z,MountainRoad[MountainRoad.Length-1])<18){
-                    reachedSpring=true;Notify("翡翠泉  ·  海拔 228 米  ·  G 俯瞰河谷",4);
+                    reachedSpring=true;Notify(Tablet?"翡翠泉  ·  海拔 228 米":"翡翠泉  ·  海拔 228 米  ·  G 俯瞰河谷",4);
                 }
             }
             beachPhysics.Shadows();
@@ -424,11 +460,16 @@ namespace PalmRush
             RadioKeys();
             if(state=="tour"){
                 tourTime+=dt;
-                if(tourTime>=ShotDuration*5||Press(KeyCode.G)||Press(KeyCode.Escape)||Press(KeyCode.Space))EndTour();
+                if(tourTime>=ShotDuration*5||(Tablet&&(Input.touchCount>0||Input.GetMouseButtonDown(0)))||Press(KeyCode.G)||Press(KeyCode.Escape)||Press(KeyCode.Space))EndTour();
                 else RiverView();
                 return;
             }
             if(state=="drive"&&mode=="free"&&Press(KeyCode.G)){StartTour();return;}
+            if(Tablet){
+                var action=touch.Poll(state);
+                if(action!=null)Act(action);
+                if(state=="tour"){touch.Reset();return;}
+            }
             Keys();
             if(state=="drive"||state=="menu"){
                 clock+=dt;
@@ -441,9 +482,9 @@ namespace PalmRush
         }
         void Look(float dt)
         {
-            Vector2 mouse=Input.mousePosition;
-            if(Input.GetMouseButtonDown(0)&&!hud.PointerOverHud){dragging=true;dragFrom=mouse;dragInitial=new Vector2(angle,vertical);}
-            if(!Input.GetMouseButton(0))dragging=false;
+            Vector2 mouse=Tablet?touch.LookPoint:(Vector2)Input.mousePosition;
+            if(Tablet?touch.BeginLook:Input.GetMouseButtonDown(0)&&!hud.PointerOverHud){dragging=true;dragFrom=mouse;dragInitial=new Vector2(angle,vertical);}
+            if(Tablet?!touch.Looking:!Input.GetMouseButton(0))dragging=false;
             if(dragging)
             {
                 var d=mouse-dragFrom;
@@ -524,7 +565,7 @@ namespace PalmRush
                 float bump=(Mathf.Sin(clock*22)+.51f*Mathf.Sin(clock*31))*.0021f*speed*(x>17?1.55f:.5f);
                 var vibration=new Vector3(.01f*drive.turn*speed+drive.shake*.034f*Mathf.Sin(clock*53),bump+drive.shake*.037f*Mathf.Cos(clock*77),drive.brake?.012f*speed:0);
                 cam.transform.SetPositionAndRotation(cab.position+rot*vibration,rot*Quaternion.Euler(Rad*((truck?.152f:.164f)-vertical)-.29f*tilt,-angle*Rad,-.41f*lean));
-                if(clock-lastMirror>.07f){
+                if(clock-lastMirror>(Tablet?.15f:.07f)){
                     lastMirror=clock;
                     rear.transform.SetPositionAndRotation(pos+q*(truck?new Vector3(0,1.56f,-2.14f):new Vector3(0,1.19f,-1.91f)),q*Quaternion.Euler(5.67f,180,0));
                     rear.Render();

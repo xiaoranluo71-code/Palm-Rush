@@ -1,0 +1,11 @@
+{
+  "name":"Palm Rush · 霓虹海岸",
+  "short_name":"Palm Rush",
+  "start_url":"./",
+  "scope":"./",
+  "orientation":"landscape",
+  "display":"standalone",
+  "background_color":"#100f23",
+  "theme_color":"#111028",
+  "icons":[{"src":"icon.png","sizes":"1024x1024","type":"image/png"}]
+}
