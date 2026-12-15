@@ -1,0 +1,26 @@
+.DS_Store
+._*
+*.log
+.env
+.env.*
+*.pem
+*.p12
+*.key
+__pycache__/
+node_modules/
+
+# Distribute the packaged app and Unity archive through private GitHub Releases.
+/outputs/PalmRush.app/
+/outputs/PalmRush-Unity.zip
+/release/
+
+# Local generation, import and capture directories.
+/work/UnityCheck/
+/work/nw-ridge/
+/work/nw-baked/
+/work/debug.html
+/work/export.html
+/work/outputs/
+/work/**/*.pcm
+/work/**/*.mov
+/work/**/*.mp4

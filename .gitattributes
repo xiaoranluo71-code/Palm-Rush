@@ -1,0 +1,9 @@
+*.bytes binary
+*.wav binary
+*.mp3 binary
+*.mp4 binary
+*.ttf binary
+*.hdr binary
+*.jpg binary
+*.png binary
+*.zip binary

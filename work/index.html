@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>霓虹海岸 · PALM RUSH · 海滩版</title>
+<style>
+@font-face{font-family:Racer;src:url(data:font/woff2;base64,FONT[racing-sans-one-latin-400-normal])}
+@font-face{font-family:Dash;src:url(data:font/woff2;base64,FONT[barlow-condensed-latin-800-italic])}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+:root{--mint:#6bffe3;--sun:#fff2b0;--pink:#ff386c;--ink:#1b102e;--card:rgba(19,12,41,.83);--edge:clamp(20px,3.2vw,72px);--menu:min(33vw,54vh);font-size:clamp(14px,1.12vw,21px)}
+body{background:#18132d;color:#fff;margin:0;overflow:hidden;touch-action:none;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",Arial,sans-serif;font-weight:700}
+button{font:inherit;cursor:pointer;color:inherit;border:0;background:none;display:flex;align-items:center;justify-content:center;padding:0;transition:color .15s,background .15s,transform .15s;outline-offset:4px}
+button:focus-visible{outline:2px solid var(--sun)}button:active{transform:scale(.96)}
+svg{width:1.4em;height:1.4em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+[hidden]{display:none!important}
+#world,.full{position:fixed;inset:0;width:100%;height:100%;display:block}
+#world{outline:0}.full{pointer-events:none}.full button{pointer-events:auto}
+#shade{background:radial-gradient(ellipse at 54% 38%,transparent 51%,#1309292e 100%),linear-gradient(0deg,#0f062966 0,transparent 21%);transition:.3s}
+#menu{background:linear-gradient(95deg,#190d34bf 0%,#210a3b80 22%,#230b3e1c 43%,transparent 56%),linear-gradient(0deg,#19072c60,transparent 26%)}
+#menuBody{position:absolute;width:var(--menu);left:6.5vw;top:46.6%;transform:translateY(-50%);font-size:var(--menu)}
+#logo{display:block;overflow:visible;font:1em Racer;width:100%;height:auto;stroke:none;filter:drop-shadow(0 .018em .026em #1f092b5e);transform:rotate(-6deg);margin:0 0 .082em -.015em}
+#actions{width:81%;margin-left:5%;font-size:.05em;display:grid;gap:.68em}
+.choice{position:relative;background:#211332db;color:white;justify-content:flex-start;height:2.78em;gap:.85em;transform:skew(-10deg);border-radius:.14em;padding:0 1.15em;letter-spacing:.09em;box-shadow:0 .29em 1em #180a3336,inset 0 0 0 1px #ffffff59}
+.choice>*{transform:skew(10deg)}
+.choice:hover,.choice:focus-visible{transform:skew(-10deg) translateX(.27em);background:#483469}
+.choice:active{transform:skew(-10deg) translateX(.27em) scale(.96)}
+.choice>svg:first-child{color:var(--mint);width:1.2em}
+.choice>svg:last-child{margin-left:auto;opacity:.88;width:1.14em}
+.primary{background:linear-gradient(110deg,#ff3067,#ff5156);box-shadow:0 .26em 1em #fc28564d,inset 0 1px 0 #ffdfdf77}
+.primary:hover,.primary:focus-visible{background:linear-gradient(100deg,#ff567f,#ff7950)}
+.primary>svg:first-child{color:white}
+#tools{position:fixed;top:var(--edge);right:var(--edge);display:flex;gap:.58rem;align-items:center;z-index:5}
+.round,.radio{background:#170f30a8;box-shadow:inset 0 0 0 1px #ffffff36,0 .14rem .5rem #1c0b281c;border-radius:3rem;width:2.65rem;height:2.65rem;backdrop-filter:blur(10px)}
+.round:hover,.radio:hover{background:#251436ea;color:var(--mint)}
+.round svg{width:1.2rem}
+.radio{padding:0 1rem;font:1rem Dash;gap:.65rem;width:auto;letter-spacing:.04em}
+.wave{display:flex;align-items:center;gap:2px;height:1.35rem}
+.wave i{width:3px;height:40%;background:var(--mint);border-radius:1px}
+.wave i:nth-child(2){height:75%}.wave i:nth-child(3){height:52%}.wave i:nth-child(4){height:90%}
+.onair i{animation:music .5s ease-in-out infinite alternate}
+.onair i:nth-child(2){animation-delay:-.5s}.onair i:nth-child(3){animation-delay:-.3s}.onair i:nth-child(4){animation-delay:-.15s}
+@keyframes music{from{transform:scaleY(.46)}to{transform:scaleY(1.3)}}
+.off{opacity:.75}.off i{animation:none;height:14%!important;background:#ded6f0}
+#helpBtn,#paint{position:absolute;bottom:var(--edge);font-size:.94rem;display:flex;align-items:center;gap:.8em;height:2.6em;text-shadow:0 2px 8px #170926bc}
+#helpBtn{left:var(--edge);letter-spacing:.05em}
+#helpBtn:hover{color:var(--mint)}
+#paint{right:var(--edge);gap:.82em}
+#paint>span{margin-right:.5em}
+.swatch{width:1.34rem;height:1.34rem;border-radius:50%;box-shadow:0 0 0 2px #22162e6b;outline-offset:.23rem}
+.swatch.chosen{outline:2px solid white}.swatch:hover{transform:scale(1.13)}
+kbd{font:700 .79rem Arial,sans-serif;border:1px solid #ffffff96;border-bottom-width:2px;border-radius:.28rem;background:#21132fa1;min-width:1.55rem;text-align:center;display:inline-block;line-height:1.46rem;padding:0 .36rem;color:white}
+#hud{color:#fff;text-shadow:0 2px 6px #120b2970}
+#tasks{position:absolute;top:var(--edge);left:var(--edge);display:flex;align-items:center;gap:.9rem}
+#progress{display:flex;align-items:center;gap:.9em;padding:.64em 1.3em .66em 1em;transform:skew(-8deg);background:linear-gradient(100deg,#201031f5,#211634ca);border-radius:.2rem;border-left:.32em solid var(--mint);font-size:1rem}
+#progress>*{transform:skew(8deg)}
+#progress svg{color:var(--mint);width:1.7em;height:1.7em}
+#type{font-size:.76em;letter-spacing:.11em}
+.num{font:1.7rem/.95 Dash;letter-spacing:.025em;font-variant-numeric:tabular-nums}
+#progTotal{font-size:1.06rem;color:#d5cde2}
+#timer{font:2.27rem/.9 Dash;letter-spacing:.04em;color:var(--sun);background:#24102fce;border-radius:.2rem;transform:skew(-8deg);padding:.53rem .95rem .68rem}
+#timer.critical{color:#ff5778;animation:blink .55s infinite alternate}
+@keyframes blink{to{opacity:.6}}
+#nav{position:absolute;top:var(--edge);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.8em;color:var(--mint);border-radius:.28rem;background:#180e2ed6;padding:.49rem 1.08rem .57rem .85rem}
+#nav svg{width:2.05rem;height:2.05rem;stroke-width:3}
+#nav strong{font:1.73rem/1 Dash;color:white;letter-spacing:.035em}
+#nav small{font:1rem Dash;margin-left:.2em}
+#navLabel{font-size:.87rem;margin-left:.25em}
+#mapBtn{position:absolute;bottom:var(--edge);left:var(--edge);width:clamp(138px,22vh,280px);aspect-ratio:1;border-radius:50%;box-shadow:0 .34rem 1.22rem #14063266,0 0 0 .19rem #fcecf16b,0 0 0 .42rem #17152d70;overflow:hidden}
+#map{width:100%;height:100%}
+#speedo{position:absolute;bottom:var(--edge);right:var(--edge);text-align:right;filter:drop-shadow(0 2px 5px #1406235e);font-size:clamp(14px,2.4vh,30px)}
+#speed{font:4.5em/.96 Dash;letter-spacing:.015em}
+#gear{font:1.17em Dash;letter-spacing:.04em;color:var(--mint);margin-left:.45em}
+#unit{font:1em Dash;display:inline-block;margin-left:.41em;line-height:1.1;text-align:left}
+#fuel{display:flex;align-items:center;gap:.4em;margin-top:.3em;transform:skew(-12deg);justify-content:flex-end}
+#fuel svg{fill:var(--mint);stroke:none;width:1.03em;height:1.15em}
+#fuelBar{width:9.25em;height:.55em;background:#21132fa1;mask-image:repeating-linear-gradient(90deg,#000 0%,#000 8.8%,transparent 8.8%,transparent 10%);-webkit-mask-image:repeating-linear-gradient(90deg,#000 0%,#000 8.8%,transparent 8.8%,transparent 10%)}
+#nitro{height:100%;background:linear-gradient(90deg,#36dcf6,#84fff2);transform-origin:left}
+#area{font:italic 900 1.1rem "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.14em;color:#fff7e8}
+#tips,#toast{position:absolute;bottom:var(--edge);left:50%;transform:translateX(-50%);text-align:center;font-size:.81rem;display:flex;gap:1rem;align-items:center;justify-content:center;white-space:nowrap;border-radius:4rem;background:#19102ec4;padding:.64rem 1rem;transition:opacity .5s}
+#tips kbd{margin-right:.28rem}
+#toast{top:19%;bottom:auto;font-size:1.14rem;color:var(--sun);font-style:italic;padding:.55em 1.45em;transition:.2s}
+#drift{position:absolute;top:26%;left:50%;transform:translateX(-50%);font-size:1.18em;color:#fff5c5;font-style:italic}
+#veil{z-index:7;background:linear-gradient(135deg,#170b29b5,#32204090);backdrop-filter:blur(10px);display:grid;place-items:center;pointer-events:auto;overflow:auto;touch-action:pan-y;padding:1rem}
+.sheet{text-align:center;margin:auto;width:min(92vw,32rem);font-size:1.03rem;padding:1.1em 0}
+.kicker{font:1.12em Dash;letter-spacing:.24em;color:var(--mint)}
+h1{font-size:2.67em;letter-spacing:.03em;font-weight:900;transform:skew(-8deg);margin:.08em 0 .52em}
+.options{width:min(18.5em,84vw);display:grid;gap:.7em;margin:1.7em auto 0}
+.options button{justify-content:center;padding:0 1em}
+#guide{background:#1b0f2fd1;padding:1.3em;border-radius:.6em;display:grid;grid-template-columns:1fr 1fr;gap:1.1em 1.5em;text-align:left;font-size:.84em}
+#guide div{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:.4em}
+#guide p{grid-column:1/-1;margin:0;color:#e8e0ef;line-height:1.85;font-weight:500;padding-top:1em;border-top:1px solid #ffffff27}
+#guide b{font-weight:800;color:var(--mint)}#guide span{white-space:nowrap}
+#score{display:flex;justify-content:space-around;gap:1rem;padding:1.12em 0;background:#180c28ba;border-radius:.37rem;font-size:.85rem;color:#d8cde6}#score b{display:block;margin:.23em 0 0;color:var(--sun);font:1.9em/1 Dash}
+#chart{width:min(65vh,87vw);height:auto;max-width:100%;box-shadow:0 0 0 2px #ffffff50;border-radius:.5em}
+#flash{background:radial-gradient(ellipse at center,transparent 42%,var(--flare,#77fff8) 153%);opacity:0;mix-blend-mode:screen}
+#touch{display:none;position:absolute;bottom:max(1rem,env(safe-area-inset-bottom));width:100%;justify-content:space-between;padding:0 3vw}
+#touch section{display:flex;align-items:flex-end;gap:.68rem}
+#touch button{width:clamp(3.3rem,10vw,5rem);height:clamp(3.3rem,10vw,5rem);border-radius:50%;border:2px solid #ffffff7d;background:#180b2f8f;touch-action:none;font-size:.9rem}
+#touch button.down,#touch button:active,#touch button.go{background:#ee325bc9}
+#touch svg{width:2em;height:2em}
+#loading{z-index:12;display:grid;place-items:center;background:linear-gradient(155deg,#161233,#572349);text-align:center;transition:opacity .4s}#loading b{font:3rem Racer;color:var(--sun)}
+#status{font-size:.94em;margin-top:1em;letter-spacing:.26em}
+@media(max-width:920px){:root{--edge:2.8vw;--menu:min(38vw,58vh)}#menuBody{left:4vw}#tips{font-size:.72rem;gap:.4em}#tasks{font-size:13px}#progress{font-size:.87rem}#timer{font-size:1.79rem}#navLabel{display:none}#tools .radio{display:none}#speedo{font-size:1rem}#mapBtn{width:20vh;min-width:98px}}
+@media(pointer:coarse){#touch{display:flex}#tips,#helpBtn kbd{display:none}#speedo,#mapBtn{bottom:calc(1.9rem + clamp(3.3rem,10vw,5rem))}#mapBtn{width:22vh}#speedo{font-size:.86rem}}
+@media(max-height:560px){#chart{width:54vh}:root{font-size:12px;--menu:min(34vw,65vh)}#menuBody{top:48%}#helpBtn,#paint{bottom:1.2rem}#tasks,#tools,#nav{top:1rem}#paint>span{display:none}#actions{font-size:max(.051em,13px)}#guide{grid-template-columns:1fr 1fr 1fr;gap:.65em 1em}.sheet{padding:.3em 0}#guide p{padding-top:.55em}.options{margin-top:.95em}h1{font-size:2.05em}#tips{display:none}#speed{font-size:3.3em}#fuelBar{width:7em}#area{display:none}#mapBtn{min-width:78px}}
+@media(max-aspect-ratio:1/1){:root{--edge:4.4vw;--menu:min(68vw,39vh)}#menuBody{top:8%;transform:none;left:50%;margin-left:calc(-.5 * var(--menu));position:absolute;height:87%;display:flex;flex-direction:column;justify-content:space-between;align-items:center}#menu{background:linear-gradient(#1a0b2e77,transparent 54%,#12082dd4)}#actions{font-size:clamp(16px,2.3vh,23px);width:100%;max-width:18em;margin:0 0 6.3vh}#helpBtn,#paint{bottom:2vh}#helpBtn kbd,#paint>span,#tips,#navLabel{display:none}#tasks{gap:.6em}#progress{padding:.49em .8em}#progress svg{display:none}#tools .round{width:2.45em;height:2.45em}#nav{top:calc(var(--edge) + 4.3rem)}#toast{top:24%}#mapBtn{width:30vw}#speedo{font-size:3.35vw}#drift{top:31%}}
+#modelBtn{background:#0d1825ac;backdrop-filter:blur(9px);border:1px solid #ffffff40;border-radius:4em;gap:.78em;padding:.67em 1em;margin-right:.53rem;font-size:.94em}
+#modelBtn:hover{color:#8ffff0}
+#modelBtn svg{width:1.08em;height:1.08em}
+#paint .swatch{box-shadow:0 0 0 2px #23304361,0 2px 7px #14263477}
+#menu{background:linear-gradient(100deg,#051321a6 0%,#10293948 30%,transparent 58%),linear-gradient(0deg,#12181c5a 0%,transparent 22%)}
+#shade{background:radial-gradient(ellipse at 52% 48%,transparent 51%,#06152832 108%),linear-gradient(0deg,#0a161c40 0,transparent 15%)}
+#logo{width:94%;margin:0 0 .054em 0}
+#menuBody{top:47%}
+#actions{font-size:.046em;gap:.54em}
+#actions button{background:#0c1f2dcc;backdrop-filter:blur(12px);border-radius:.26em}
+#actions button:hover{background:#234458}
+#actions button.primary,.options button.primary{background:linear-gradient(100deg,#007974,#009c86);box-shadow:0 .15em .7em #0e343641,inset 0 1px #d4fff272}
+#actions button.primary:hover{background:#07ab9b}
+#mapBtn{border-radius:9%;box-shadow:0 2px 12px #0014214d,0 0 0 2px #eff9ff80}
+#map{opacity:.88}
+#tools .radio,#tools .round,#nav,#progress,#timer,#tips,#toast{background:#091a27a8;backdrop-filter:blur(8px);border-radius:.48rem}
+#tools .round{border-radius:50%}
+#mapBtn{width:clamp(142px,21.5vh,260px)}
+#nav{font-size:.88rem}
+#area{text-shadow:0 .08em .32em #000}
+#progress{border-left:3px solid #8fdfd1}
+#tips{background:#0b192591}
+#veil{background:linear-gradient(135deg,#041823c4,#102a3694)}
+#guide,#score{background:#0b1c2ad9}
+#loading{background:linear-gradient(155deg,#081c2f,#095658)}
+@media(max-width:950px){#actions{font-size:max(13px,.047em)}#mapBtn{width:20vh;min-width:79px}}
+@media(max-height:560px){#menuBody{top:47%}#logo{width:80%;margin:0 0 .04em .039em}#actions{font-size:max(.048em,11.5px);gap:.4em}#actions .choice{height:2.47em}}
+@media(max-aspect-ratio:1/1){#menuBody{top:8%;height:87%;justify-content:space-between}#menu{background:linear-gradient(#07182645,transparent 53%,#0415288e)}#actions{font-size:clamp(14px,1.88vh,21px);margin-bottom:5.5vh}#logo{width:85%}#paint{gap:.66em}#modelBtn{font-size:.83em;margin:0;padding:.65em .74em;gap:.41em}#mapBtn{width:26vw}}
+@media(max-width:420px){#paint{gap:.58em}#paint .swatch{width:1.06rem;height:1.06rem}#modelBtn{margin-right:.32em}}
+@media(max-width:350px) and (orientation:portrait){#modelBtn{font-size:.78em}#paint{gap:.4em}#paint .swatch{width:.88rem;height:.88rem}#helpBtn{font-size:.8rem}#actions button{height:2.4em}#guide{gap:.86em .6em;padding:1em}}
+@media(max-height:405px) and (orientation:landscape){#guide{gap:.49em 1em;padding:.7em .9em}#guide p{font-size:.96em}#veil{padding:.41em}.sheet{padding:.28em 0}#chart{width:52vh}}
+#camBtn.active{background:#09625cec;color:var(--mint);box-shadow:inset 0 0 0 1px #94ffea75}
+.inside #tips{display:none}
+@media(max-aspect-ratio:1/1){
+ .inside #speedo>div:not(#area){display:none}
+ .inside #mapBtn{width:clamp(66px,21vw,154px);min-width:0}
+}
+@media(min-aspect-ratio:11/10) and (min-width:950px){
+ .inside #speedo{display:none}
+ .inside #mapBtn{width:clamp(90px,15.5vh,184px)}
+ .inside #map{opacity:.96}
+}
+@media(max-width:620px){#tools{gap:.42rem}#tools .round{width:2.24rem;height:2.24rem}#tasks{gap:.38rem}#progress{font-size:.76rem}#timer{font-size:1.4rem;padding:.5rem .54rem}}
+@media(max-width:370px){#tools #fullBtn{display:none}}
+</style></head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="flag" viewBox="0 0 24 24"><path d="M4 22V3M4 4C10-1 14 8 21 3V15C14 20 10 11 4 16Z"/><path d="M4 4L10 3V9L4 10ZM10 9L16 10V16L10 15ZM16 5L21 3V9L16 10Z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="palm" viewBox="0 0 24 24"><path d="M8 20C12 15 12 11 12 7M2 21H21M12 7Q8 1 3 6Q9 5 12 7Q5 5 4 12Q7 8 12 7Q13 1 19 3Q14 4 12 7Q19 4 22 10Q16 7 12 7Q19 8 18 15Q16 10 12 7"/></symbol>
+ <symbol id="drive" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/><path d="M2.5 10Q12 5 21.5 10M2.5 12Q10 12 10 21M21.5 12Q14 12 14 21"/></symbol>
+ <symbol id="sound" viewBox="0 0 24 24"><path d="M10.5 4L5 9H2V15H5L10.5 20ZM14.5 8Q18 12 14.5 16M18.2 4.5Q25 12 18.2 19.5"/></symbol>
+ <symbol id="mute" viewBox="0 0 24 24"><path d="M10.5 4L5 9H2V15H5L10.5 20ZM16 9L22 15M16 15L22 9"/></symbol>
+ <symbol id="cam" viewBox="0 0 24 24"><path d="M3 7.5H7L9 4.5H15L17 7.5H21Q22 7.5 22 9V18Q22 20 20 20H4Q2 20 2 18V9Q2 7.5 3 7.5Z"/><circle cx="12" cy="13" r="4"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4V9M15 4H20V9M4 15V20H9M15 20H20V15"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12H20M14 6L20 12L14 18"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="4"/></symbol>
+ <symbol id="bolt" viewBox="0 0 24 24"><path d="M9 1H21L14 10H20L4 24L9 14H3Z"/></symbol>
+ <symbol id="diamond" viewBox="0 0 24 24"><path d="M3 10L7 4H17L21 10L12 21ZM3 10H21M12 4L9 10L12 21L15 10Z"/></symbol>
+ <symbol id="spark" viewBox="0 0 20 20"><path d="M10 0C11 8 12 9 20 10C12 11 11 12 10 20C9 12 8 11 0 10C8 9 9 8 10 0Z" fill="currentColor" stroke="none"/></symbol>
+</svg>
+<canvas id="world" aria-label="霓虹海岸 3D 驾驶场景"></canvas>
+<div id="shade" class="full"></div><div id="flash" class="full"></div>
+<div id="menu" class="full">
+ <div id="menuBody">
+  <svg id="logo" viewBox="0 0 500 346" role="img" aria-label="PALM RUSH 霓虹海岸">
+   <defs>
+    <linearGradient id="peach" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff6a3"/><stop offset="1" stop-color="#ff584e"/></linearGradient>
+    <linearGradient id="candy" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ffb047"/><stop offset=".46" stop-color="#ff4d5e"/><stop offset="1" stop-color="#fb1d89"/></linearGradient>
+    <g id="word" font-family="Racer" font-size="166" letter-spacing="-8"><text x="42" y="174" textLength="427" lengthAdjust="spacingAndGlyphs">PALM</text><text x="29" y="282" textLength="424" lengthAdjust="spacingAndGlyphs">RUSH</text></g>
+    <clipPath id="sunCut"><path d="M0 0H500V52H0ZM0 56H500V69H0ZM0 74H500V85H0ZM0 91H500V100H0ZM0 107H500V114H0ZM0 122H500V130H0Z"/></clipPath>
+    <path id="tree" d="M70 110Q45 53 9 47Q45 67 56 112ZM14 48Q-1 26 -34 29Q-21 32 -15 38L-12 36L-13 39L-4 41L-3 39L-2 43L9 47Q-19 38 -35 57Q-26 51 -12 53L-9 50L-10 54L0 52L4 48L3 52L12 50Q-12 54 -12 79Q-6 69 1 66L3 60L4 63L15 52Q19 67 6 80Q28 68 18 48Q41 40 57 51Q48 36 34 39L31 42L32 39L18 45Q25 26 54 24Q29 16 18 34L17 39L15 38L15 44Q9 11 -13 8Q-3 17 3 29L6 30L6 35L10 38Z"/>
+   </defs>
+   <circle cx="291" cy="117" r="109" fill="url(#peach)" clip-path="url(#sunCut)"/>
+   <g fill="#241330"><use href="#tree" transform="translate(187 -9) scale(1.29)"/><use href="#tree" transform="translate(364 6) scale(-1.03 1.03)"/></g>
+   <g fill="#83ffed"><path d="M15 112H137L128 119ZM-3 130H141V140ZM2 151H115V159Z"/><path d="M476 243H395V250ZM460 260H387V266Z"/></g>
+   <g stroke="#23112f" stroke-width="18" stroke-linejoin="round" fill="#23112f"><use href="#word" transform="translate(-6 12)"/><use href="#word"/></g>
+   <text font-family="Racer" font-size="166" letter-spacing="-8" x="42" y="174" textLength="427" lengthAdjust="spacingAndGlyphs" fill="#fffae9">PALM</text>
+   <text font-family="Racer" font-size="166" letter-spacing="-8" x="29" y="282" textLength="424" lengthAdjust="spacingAndGlyphs" stroke="#251232" stroke-width="10" paint-order="stroke" fill="url(#candy)">RUSH</text>
+   <g color="#fff8d6"><use href="#spark" x="433" y="53" width="48" height="48"/><use href="#spark" x="454" y="31" width="17" height="17"/><use href="#spark" x="20" y="235" width="32" height="32"/></g>
+   <path fill="#68ffe4" d="M39 320L133 316L129 322ZM433 320L337 316L333 322Z"/>
+   <text x="244" y="334" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,sans-serif" fill="#89fff1" letter-spacing="14" font-weight="900" font-size="35" transform="skewX(-9) translate(48 0)">霓虹海岸</text>
+  </svg>
+  <div id="actions">
+   <button class="choice primary" id="coastBtn"><svg><use href="#palm"/></svg><span>海滩漫游</span><svg><use href="#arrow"/></svg></button>
+   <button class="choice" id="freeBtn"><svg><use href="#drive"/></svg><span>城市驾驶</span><svg><use href="#arrow"/></svg></button>
+   <button class="choice" id="raceBtn"><svg><use href="#flag"/></svg><span>限时挑战</span><svg><use href="#arrow"/></svg></button>
+  </div>
+ </div>
+ <button id="helpBtn"><kbd>H</kbd> 驾驶指南</button>
+ <div id="paint"><button id="modelBtn" title="切换车型 · T"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg><span id="modelName">越野皮卡</span><svg><use href="#arrow"/></svg></button></div>
+</div>
+<div id="tools">
+ <button class="radio" id="radioBtn" title="车载电台 · V"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span>WAVE 98.6</button>
+ <button class="round" id="camBtn" hidden aria-label="切换视角" title="切换视角 · C"><svg><use href="#cam"/></svg></button>
+ <button class="round" id="soundBtn" aria-label="声音" title="声音 · N"><svg><use id="soundUse" href="#sound"/></svg></button>
+ <button class="round" id="fullBtn" aria-label="全屏" title="全屏 · F"><svg><use href="#expand"/></svg></button>
+ <button class="round" id="pauseBtn" hidden aria-label="暂停" title="暂停 · Esc"><svg><use href="#pause"/></svg></button>
+</div>
+<div id="hud" class="full" hidden>
+ <div id="tasks">
+  <div id="progress"><svg><use id="taskIcon" href="#flag"/></svg><div><div id="type">检查点</div><div class="num"><span id="reached">00</span><span id="progTotal"> / 12</span></div></div></div>
+  <div id="timer">02:30</div>
+ </div>
+ <div id="nav"><svg viewBox="0 0 24 24"><path id="direction" d="M12 22V3M5 10L12 3L19 10"/></svg><div><strong id="meters">82</strong><small id="distUnit">M</small> <span id="navLabel">直行</span></div></div>
+ <div id="toast" hidden></div><div id="drift" hidden></div>
+ <button id="mapBtn" aria-label="城市地图" title="大地图 · M"><canvas id="map" width="480" height="480"></canvas></button>
+ <div id="speedo"><div id="area"></div><div><span id="speed">000</span><span id="unit"><span id="gear">D</span><br>KM/H</span></div><div id="fuel"><svg><use href="#bolt"/></svg><div id="fuelBar"><div id="nitro"></div></div></div></div>
+ <div id="tips"><span><kbd>W A S D</kbd>驾驶</span><span><kbd>C</kbd>切换视角</span><span><kbd>空格</kbd>漂移</span><span><kbd>Shift</kbd>氮气</span><span><kbd>R</kbd>回正</span><span><kbd>M</kbd>地图</span></div>
+ <div id="touch">
+  <section><button data-key="ArrowLeft"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg></button><button data-key="ArrowRight"><svg><use href="#arrow"/></svg></button></section>
+  <section><button data-key="Space">漂移</button><button data-key="ShiftLeft">氮气</button><button data-key="ArrowDown">刹车</button><button data-key="ArrowUp" class="go">油门</button></section>
+ </div>
+</div>
+<div id="veil" class="full" hidden>
+ <div class="sheet">
+  <div class="kicker" id="kicker">PALM RUSH</div><h1 id="heading">游戏暂停</h1>
+  <div id="score" hidden></div>
+  <div id="guide" hidden>
+    <div><span><kbd>W</kbd> <kbd>↑</kbd></span>加速</div><div><span><kbd>S</kbd> <kbd>↓</kbd></span>刹车 / 倒车</div>
+    <div><span><kbd>A</kbd> <kbd>D</kbd></span>左右转向</div><div><span><kbd>空格</kbd></span>手刹漂移</div>
+    <div><kbd>Shift</kbd>氮气加速</div><div><kbd>R</kbd>回到道路</div>
+    <div><kbd>C</kbd>切换视角</div><div><kbd>M</kbd>城市地图</div>
+    <div><kbd>V</kbd>开关电台</div><div><kbd>Esc</kbd>暂停 / 返回</div>
+    <div><kbd>T</kbd>切换车型</div><div><kbd>J</kbd>隐藏 / 显示界面</div>
+    <div><kbd>拖动</kbd>转动视线</div><div><kbd>N</kbd>声音开关</div>
+    <p><b>第一视角</b>　按 C 或点右上角的相机，依次切换追车、驾驶座和远景。拖动画面环顾，松开后视线会回正。<br><b>限时挑战</b>　150 秒内依次穿过 12 个检查点。接近路口时提前减速，按箭头转弯。漂移和通过检查点都能补充氮气。<br><b>自由驾驶</b>　海滩与城市彼此连通。沿横街直行，经过绿色海滩入口牌就能驶上沙地。沙地有 3 枚钻石，城里有 10 枚。按 R 可直接回到公路。</p>
+  </div>
+  <canvas id="chart" width="840" height="840" hidden></canvas>
+  <div class="options" id="options"></div>
+ </div>
+</div>
+<div class="full" id="loading"><div><b>PALM RUSH</b><div id="status">正在驶入白沙海滩…</div></div></div>
+<script>window.addEventListener('error',function(e){let el=document.getElementById('status');if(el)el.textContent='请使用支持 WebGL 的新版 Chrome、Safari 或 Edge 浏览器打开。'})</script>
+<!--BUNDLE--></body></html>
