@@ -2,6 +2,8 @@
 
 从棕榈湾的海滨大道出发，向西穿过棕榈村，沿山路开到翡翠泉。自由驾驶、切换第一视角，或挑战 150 秒限时赛。
 
+**[下载 macOS 版 · Apple 芯片](https://github.com/xiaoranluo71-code/Palm-Rush/releases/download/v1.8.1/PalmRush-macOS-1.8.1.zip)** · [首次打开说明](#在-mac-上开始游戏) · [在线试玩](https://xiaoranluo71-code.github.io/Palm-Rush/)
+
 ## iPad 横屏试玩 · 1.9.3
 
 **[立即开始游戏](https://xiaoranluo71-code.github.io/Palm-Rush/)** · [触控指南与构建说明](ipad/) · [网页版本下载](https://github.com/xiaoranluo71-code/Palm-Rush/releases/tag/v1.9.3-ipad)
@@ -20,7 +22,11 @@
 
 ### 在 Mac 上开始游戏
 
-解压 macOS 游戏包，打开 `PalmRush.app`。本地构建未经 Apple 公证。可使用 [版本页](https://github.com/xiaoranluo71-code/Palm-Rush/releases/tag/v1.8.1) 中的 `SHA256SUMS.txt` 校验两个下载包。
+适用于 **Apple 芯片的 Mac，macOS 12 或更高版本**。1.8.1 使用本地签名，未经 Apple 公证。若不想为应用单独授权，可以[在浏览器试玩](https://xiaoranluo71-code.github.io/Palm-Rush/)。
+
+1. 从[官方发布页](https://github.com/xiaoranluo71-code/Palm-Rush/releases/tag/v1.8.1)下载 `PalmRush-macOS-1.8.1.zip`。可在终端运行 `shasum -a 256 ~/Downloads/PalmRush-macOS-1.8.1.zip`，与该页的 `SHA256SUMS.txt` 核对。
+2. 解压后将 `PalmRush.app` 拖到“应用程序”，双击打开。
+3. 若提示无法验证开发者，且已确认来源可信、文件校验一致，按 [Apple 首次打开说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)，在“系统设置 → 隐私与安全性”中找到 Palm Rush，点“仍要打开”并确认。若校验不符，或系统提示文件已损坏、含恶意软件，请停止安装。
 
 | 操作 | 按键 |
 | --- | --- |
